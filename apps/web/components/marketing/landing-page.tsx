@@ -496,7 +496,11 @@ export function LandingPage({ lang }: { lang: MarketingLang }) {
               <h1
                 id="hero-title"
                 data-anim="hero-item"
-                className="font-display text-hero text-balance text-fg"
+                className={
+                  lang === 'bn'
+                    ? 'font-bengali text-[clamp(2.25rem,5vw,3.75rem)] leading-[1.22] font-bold text-balance text-fg'
+                    : 'font-display text-hero text-balance text-fg'
+                }
               >
                 <AccentTitle title={c.hero.title} accent={c.hero.titleAccent} />
               </h1>
