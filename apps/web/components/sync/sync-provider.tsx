@@ -52,7 +52,7 @@ export function useSync(): SyncContextValue {
   return ctx;
 }
 
-const AUTO_DELAY_MS = 3_000;
+const AUTO_DELAY_MS = 800;
 const PERIODIC_PULL_MS = 60_000;
 const MAX_BACKOFF_MS = 5 * 60_000;
 
@@ -72,6 +72,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inFlight = useRef(false);
+  const signingIn = useRef(false);
   const failures = useRef(0);
   const retryTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -124,40 +125,62 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
   // Auto-sync shortly after local writes, on reconnect, and periodically to pull other devices' changes.
   useEffect(() => {
-    if (!auth || !online || pending === 0) return;
+    if (!auth || !online || pending === 0 || signingIn.current) return;
     const t = setTimeout(() => void run(), AUTO_DELAY_MS);
     return () => clearTimeout(t);
   }, [auth, online, pending, run]);
 
   useEffect(() => {
-    if (!auth || !online) return;
+    if (!auth || !online || signingIn.current) return;
     void run();
     const t = setInterval(() => void run(), PERIODIC_PULL_MS);
     return () => clearInterval(t);
   }, [auth, online, run]);
 
+  // Flush pending writes immediately when the user backgrounds the app or closes the tab.
+  useEffect(() => {
+    if (!auth || !online) return;
+    const flush = () => {
+      if (pending > 0 && !signingIn.current) void run();
+    };
+    const onVis = () => {
+      if (document.visibilityState === 'hidden') flush();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('pagehide', flush);
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('pagehide', flush);
+    };
+  }, [auth, online, pending, run]);
+
   useEffect(() => () => clearTimeout(retryTimer.current), []);
 
   const signIn = useCallback(
     async (mode: 'login' | 'register', email: string, password: string) => {
-      const deviceId = await getDeviceId(db);
-      await (mode === 'register'
-        ? register(db, email, password, deviceId)
-        : login(db, email, password, deviceId));
-      log('auth.signed_in', { mode });
-      if (mode === 'login') {
-        // Pull first: on a fresh/wiped browser this restores everything, then we adopt the real profile.
-        const transport = httpTransport(db);
-        for (let i = 0; i < 1000; i++) if (!(await pullBatch(db, transport)).hasMore) break;
-        const adopted = await adoptRemoteProfile(db, profileId);
-        if (adopted) {
-          log('sync.profile_restored');
-          window.location.reload();
-          return;
+      signingIn.current = true;
+      try {
+        const deviceId = await getDeviceId(db);
+        await (mode === 'register'
+          ? register(db, email, password, deviceId)
+          : login(db, email, password, deviceId));
+        log('auth.signed_in', { mode });
+        if (mode === 'login') {
+          // Pull first: on a fresh/wiped browser this restores everything, then we adopt the real profile.
+          const transport = httpTransport(db);
+          for (let i = 0; i < 1000; i++) if (!(await pullBatch(db, transport)).hasMore) break;
+          const adopted = await adoptRemoteProfile(db, profileId);
+          if (adopted) {
+            log('sync.profile_restored');
+            window.location.reload();
+            return;
+          }
         }
+        // Link everything on this device (including legacy-imported and guest data) to the account.
+        await enqueueAll(db);
+      } finally {
+        signingIn.current = false;
       }
-      // Link everything on this device (including legacy-imported and guest data) to the account.
-      await enqueueAll(db);
       await run();
     },
     [db, profileId, run],
