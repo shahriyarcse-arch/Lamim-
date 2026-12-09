@@ -20,12 +20,12 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { motion, useReducedMotion } from 'motion/react';
 import { useCallback, useMemo, useState } from 'react';
 import { useApp } from '@/components/app/app-provider';
-import { PrayerTimeline } from '@/components/home/prayer-timeline';
 import { SalahHeatmap } from '@/components/salah/heatmap';
 import { LocationCard } from '@/components/salah/location-card';
 import { NaflCard, type NaflStatus } from '@/components/salah/nafl-card';
 import { PrayerRow, type ExtraPrayerItem } from '@/components/salah/prayer-row';
 import { usePrayerSchedule } from '@/components/salah/use-prayer-schedule';
+import { ProgressRing } from '@/components/ui/animated-card';
 
 const LOOKBACK_DAYS = 730;
 const utcNoon = (d: DateStr) => Date.parse(`${d}T12:00:00Z`);
@@ -207,12 +207,36 @@ export default function SalahPage() {
         ) : null}
       </motion.header>
 
-      <PrayerTimeline
-        log={dayLog}
-        schedule={selectedSchedule}
-        current={currentPrayer}
-        timeFormat={timeFormat}
-      />
+      {(() => {
+        const prayed = PRAYER_NAMES.filter(
+          (p) => dayLog[p] === 'jamaat' || dayLog[p] === 'alone' || dayLog[p] === 'qaza',
+        ).length;
+        const jamaat = PRAYER_NAMES.filter((p) => dayLog[p] === 'jamaat').length;
+        const nf = new Intl.NumberFormat(locale);
+        return (
+          <section className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-surface p-4 shadow-card sm:p-5">
+            <div className="grid gap-1">
+              <p className="text-caption font-medium text-fg-muted">{t('home.pulse.salah')}</p>
+              <p className="text-h2 font-bold text-fg tabular-nums">
+                {nf.format(prayed)} / {nf.format(5)}
+                <span className="ml-2 text-caption font-normal text-fg-muted">
+                  {t('salah.prayed')}
+                </span>
+              </p>
+              {jamaat > 0 ? (
+                <p className="text-micro font-medium text-cerulean-text tabular-nums">
+                  {nf.format(jamaat)} {t('status.jamaat')}
+                </p>
+              ) : null}
+            </div>
+            <ProgressRing progress={prayed / 5} size={56} stroke={5}>
+              <span className="text-micro font-bold text-fg tabular-nums">
+                {nf.format(Math.round((prayed / 5) * 100))}%
+              </span>
+            </ProgressRing>
+          </section>
+        );
+      })()}
       {!scheduleInput || schedule.approximate ? (
         <LocationCard approximate={schedule.approximate} />
       ) : null}

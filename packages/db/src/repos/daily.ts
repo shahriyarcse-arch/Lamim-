@@ -116,6 +116,43 @@ export async function getCustomDhikrPresets(db: LamimDB): Promise<CustomDhikrPre
   });
 }
 
+/** Appends a custom dhikr preset to the shared `dhikr.presets` KV entry and queues sync. */
+export async function addCustomDhikrPreset(
+  db: LamimDB,
+  input: Omit<CustomDhikrPreset, 'id'> & { id?: string },
+  now = Date.now(),
+): Promise<CustomDhikrPreset> {
+  const preset = CustomPresetSchema.parse({
+    ...input,
+    id: input.id ?? `custom_${uuidv7()}`,
+  });
+  await db.transaction('rw', db.kv, db.syncQueue, async () => {
+    const existing = await db.kv
+      .where('[profileId+key]')
+      .equals([GLOBAL_PROFILE_ID, 'dhikr.presets'])
+      .first();
+    const current =
+      existing && existing.deletedAt === null && Array.isArray(existing.value)
+        ? existing.value.flatMap((raw) => {
+            const parsed = CustomPresetSchema.safeParse(raw);
+            return parsed.success ? [parsed.data] : [];
+          })
+        : [];
+    const next = [...current, preset];
+    const rowId = existing?.id ?? uuidv7();
+    await db.kv.put({
+      id: rowId,
+      profileId: GLOBAL_PROFILE_ID,
+      key: 'dhikr.presets',
+      value: next,
+      updatedAt: now,
+      deletedAt: null,
+    });
+    await enqueueSync(db, 'kv', rowId, 'put', now);
+  });
+  return preset;
+}
+
 // ---- Fasting -------------------------------------------------------------------
 
 export async function setFasting(

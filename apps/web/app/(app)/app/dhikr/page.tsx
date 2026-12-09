@@ -2,6 +2,7 @@
 
 import { dhikrMilestone } from '@lamim/core';
 import {
+  addCustomDhikrPreset,
   decrementDhikr,
   getCustomDhikrPresets,
   getDhikrCounts,
@@ -9,7 +10,7 @@ import {
   resetDhikr,
 } from '@lamim/db';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Heart, Minus, RotateCcw } from 'lucide-react';
+import { Heart, Minus, Plus, RotateCcw, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '@/components/app/app-provider';
@@ -71,6 +72,11 @@ export default function DhikrPage() {
 
   const [pulseKey, setPulseKey] = useState(0);
   const [tapRipple, setTapRipple] = useState(0);
+  const [addOpen, setAddOpen] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newArabic, setNewArabic] = useState('');
+  const [newMeaning, setNewMeaning] = useState('');
+  const [newTarget, setNewTarget] = useState('33');
   const [announce, setAnnounce] = useState('');
   const [error, setError] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -174,6 +180,14 @@ export default function DhikrPage() {
             </button>
           );
         })}
+        <button
+          type="button"
+          onClick={() => setAddOpen(true)}
+          className="inline-flex shrink-0 items-center gap-1 rounded-pill border border-dashed border-border bg-surface/60 px-3.5 py-1.5 text-caption font-semibold whitespace-nowrap text-fg-muted transition-colors hover:border-violet/50 hover:text-fg"
+        >
+          <Plus className="size-3.5" aria-hidden />
+          {lang === 'bn' ? 'নতুন' : 'Add'}
+        </button>
       </div>
 
       {/* Celestial tactile tap sanctuary */}
@@ -281,6 +295,126 @@ export default function DhikrPage() {
           {t('dhikr.saveFailed')}
         </p>
       ) : null}
+
+      <AnimatePresence>
+        {addOpen ? (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={lang === 'bn' ? 'নতুন যিকির যোগ করুন' : 'Add custom dhikr'}
+            initial={reduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            {...(reduce ? {} : { exit: { opacity: 0 } })}
+            transition={{ duration: 0.2 }}
+            onClick={() => setAddOpen(false)}
+            className="fixed inset-0 z-(--z-modal) grid place-items-center bg-black/55 p-4 backdrop-blur-sm"
+          >
+            <motion.form
+              initial={reduce ? false : { opacity: 0, scale: 0.96, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              {...(reduce ? {} : { exit: { opacity: 0, scale: 0.96, y: 10 } })}
+              transition={{ duration: 0.2 }}
+              onClick={(e) => e.stopPropagation()}
+              onSubmit={(e) => {
+                e.preventDefault();
+                const latin = newName.trim();
+                if (!latin) return;
+                const targetNum = Math.max(1, Math.min(10_000, Number(newTarget) || 33));
+                addCustomDhikrPreset(db, {
+                  latin,
+                  ...(newArabic.trim() ? { arabic: newArabic.trim() } : {}),
+                  ...(newMeaning.trim() ? { meaning: newMeaning.trim() } : {}),
+                  target: targetNum,
+                })
+                  .then((created) => {
+                    select(created.id);
+                    setNewName('');
+                    setNewArabic('');
+                    setNewMeaning('');
+                    setNewTarget('33');
+                    setAddOpen(false);
+                  })
+                  .catch(() => setError(true));
+              }}
+              className="relative grid w-full max-w-md gap-4 rounded-2xl border border-border bg-surface p-5 shadow-raised sm:p-6"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-lead font-semibold text-fg">
+                  {lang === 'bn' ? 'নতুন যিকির যোগ করুন' : 'Add custom dhikr'}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setAddOpen(false)}
+                  aria-label={t('app.close')}
+                  className="inline-flex size-8 items-center justify-center rounded-pill border border-border bg-surface-subtle text-fg-muted hover:text-fg"
+                >
+                  <X className="size-4" aria-hidden />
+                </button>
+              </div>
+              <div className="grid gap-1.5">
+                <label className="text-caption font-semibold text-fg">
+                  {lang === 'bn' ? 'যিকিরের নাম' : 'Name'}
+                </label>
+                <input
+                  required
+                  maxLength={120}
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  placeholder={
+                    lang === 'bn' ? 'যেমন: সুবহানাল্লাহিল আজীম' : 'e.g. SubhanAllahil Azim'
+                  }
+                  className="w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-body text-fg focus:outline-2 focus:outline-focus"
+                />
+              </div>
+              <div className="grid gap-1.5">
+                <label className="text-caption font-semibold text-fg">
+                  {lang === 'bn' ? 'আরবি (ঐচ্ছিক)' : 'Arabic (optional)'}
+                </label>
+                <input
+                  dir="rtl"
+                  maxLength={200}
+                  value={newArabic}
+                  onChange={(e) => setNewArabic(e.target.value)}
+                  placeholder="سُبْحَانَ اللَّهِ الْعَظِيمِ"
+                  className="w-full rounded-xl border border-border bg-surface px-3.5 py-2 font-quran text-body text-fg focus:outline-2 focus:outline-focus"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="grid gap-1.5">
+                  <label className="text-caption font-semibold text-fg">
+                    {lang === 'bn' ? 'অর্থ (ঐচ্ছিক)' : 'Meaning (optional)'}
+                  </label>
+                  <input
+                    maxLength={200}
+                    value={newMeaning}
+                    onChange={(e) => setNewMeaning(e.target.value)}
+                    className="w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-body text-fg focus:outline-2 focus:outline-focus"
+                  />
+                </div>
+                <div className="grid gap-1.5">
+                  <label className="text-caption font-semibold text-fg">
+                    {lang === 'bn' ? 'লক্ষ্য সংখ্যা' : 'Target'}
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={10000}
+                    value={newTarget}
+                    onChange={(e) => setNewTarget(e.target.value)}
+                    className="w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-body text-fg tabular-nums focus:outline-2 focus:outline-focus"
+                  />
+                </div>
+              </div>
+              <button
+                type="submit"
+                className="rounded-pill bg-violet-strong px-6 py-2.5 text-caption font-semibold text-white shadow-card transition-[filter] hover:brightness-110"
+              >
+                {lang === 'bn' ? 'যোগ করুন' : 'Add dhikr'}
+              </button>
+            </motion.form>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }

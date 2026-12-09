@@ -1,11 +1,9 @@
 'use client';
 
-import { PRAYER_NAMES } from '@lamim/core';
 import { LocateFixed, MapPin } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { useApp } from '@/components/app/app-provider';
-import { usePrayerSchedule } from '@/components/salah/use-prayer-schedule';
 import { AnimatedCard } from '@/components/ui/animated-card';
 import { refreshLocation } from '@/lib/location';
 
@@ -16,13 +14,8 @@ import { refreshLocation } from '@/lib/location';
 export function PrayerSettingsCard() {
   const { db, profileId, settings, t, locale } = useApp();
   const reduce = useReducedMotion();
-  const schedule = usePrayerSchedule();
   const [locState, setLocState] = useState<'idle' | 'busy' | 'ok' | 'failed'>('idle');
   const nf = useMemo(() => new Intl.NumberFormat(locale, { maximumFractionDigits: 4 }), [locale]);
-  const timeFormat = useMemo(
-    () => new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }),
-    [locale],
-  );
   const inBangladeshZone = useMemo(
     () => Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Dhaka',
     [],
@@ -91,25 +84,6 @@ export function PrayerSettingsCard() {
           ) : null}
         </div>
       </div>
-
-      {schedule.today ? (
-        <div className="grid gap-3 rounded-xl border border-border/70 bg-surface-subtle/40 p-4">
-          <h3 className="text-caption font-semibold text-fg">{t('prayerSettings.preview')}</h3>
-          <dl
-            className="grid grid-cols-2 gap-2 text-center sm:grid-cols-5"
-            data-testid="prayer-preview"
-          >
-            {PRAYER_NAMES.map((p) => (
-              <div key={p} className="grid gap-1 rounded-lg border border-border/50 bg-surface p-2">
-                <dt className="text-micro font-medium text-fg-muted">{t(`prayer.${p}`)}</dt>
-                <dd className="text-caption font-bold text-fg tabular-nums">
-                  {timeFormat.format(schedule.today![p])}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      ) : null}
     </AnimatedCard>
   );
 }
