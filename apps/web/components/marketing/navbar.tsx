@@ -17,14 +17,7 @@ export function Navbar({ lang, c, paths, other }: NavbarProps) {
 
   return (
     <header className="fixed top-3 inset-x-0 z-(--z-dock) px-3 sm:px-6 pointer-events-none transition-all duration-300">
-      {/* Reading Progress Line */}
-      <span
-        aria-hidden
-        data-anim="progress"
-        className="bg-celestial absolute inset-x-4 sm:inset-x-8 -top-1.5 h-0.5 origin-left scale-x-0 rounded-full"
-      />
-
-      {/* Floating Capsule Shell (Inspired by sellsull.com) */}
+      {/* Floating Capsule Shell */}
       <nav
         aria-label={lang === 'bn' ? 'প্রধান মেনু' : 'Primary Navigation'}
         className="tone-night mx-auto w-full max-w-6xl min-h-[4rem] px-3.5 sm:px-5 py-2 flex items-center justify-between gap-3 sm:gap-4 rounded-full bg-app/80 backdrop-blur-2xl border border-white/12 shadow-[0_12px_40px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.12)] pointer-events-auto transition-all"

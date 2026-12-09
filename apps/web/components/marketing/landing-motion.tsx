@@ -88,13 +88,6 @@ export function LandingMotion() {
           gsap.ticker.add(tick);
           gsap.ticker.lagSmoothing(0);
 
-          // ---- Reading progress ---------------------------------------------------
-          gsap.fromTo(
-            '[data-anim="progress"]',
-            { scaleX: 0 },
-            { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true } },
-          );
-
           // ---- Hero ---------------------------------------------------------------
           // Transform only (no opacity) on the h1 and phone so the LCP paint is not delayed.
           gsap.from(all('[data-anim="hero-item"]'), {
