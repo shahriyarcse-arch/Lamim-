@@ -6,7 +6,6 @@ import { AppProvider, useApp } from './app-provider';
 import { BottomDock } from './bottom-dock';
 import { ServiceWorkerRegistrar } from './sw-register';
 import { OnboardingWizard } from '@/components/onboarding/onboarding-wizard';
-import { SyncChip } from '@/components/sync/account-card';
 import { SyncProvider } from '@/components/sync/sync-provider';
 import { ThemeController, ThemeToggle } from './theme';
 
@@ -40,7 +39,6 @@ function ShellGate({ children }: { children: ReactNode }) {
               Lamim
             </span>
             <div className="flex items-center gap-2">
-              <SyncChip />
               <ThemeToggle />
             </div>
           </div>

@@ -9,7 +9,7 @@ import {
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
 import { createT } from '../lib/i18n';
-import { isOnboardingComplete } from '../lib/onboarding';
+import { extractLastName, isOnboardingComplete } from '../lib/onboarding';
 
 const freshDb = () => new LamimDB('lamim-test', { indexedDB: new IDBFactory(), IDBKeyRange });
 
@@ -113,5 +113,13 @@ describe('onboarding gating', () => {
     expect(tBn('onboarding.step', { step: 2 })).toContain('২');
     expect(tEn('onboarding.skipLocal')).toBeTruthy();
     expect(tBn('onboarding.skipLocal')).toBeTruthy();
+  });
+
+  it('extracts the last name for personalized Salam greeting', () => {
+    expect(extractLastName('Guest')).toBeNull();
+    expect(extractLastName('   ')).toBeNull();
+    expect(extractLastName(undefined)).toBeNull();
+    expect(extractLastName('Shahriyar')).toBe('Shahriyar');
+    expect(extractLastName('Md. Shahriyar Rahman')).toBe('Rahman');
   });
 });

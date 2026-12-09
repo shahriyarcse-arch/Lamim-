@@ -156,18 +156,22 @@ export function AccountCard() {
   );
 }
 
-/** Explicit sync state (offline / syncing / synced / error), also shown in the app header. */
+const SYNC_CHIP_STYLE: Record<
+  Exclude<ReturnType<typeof useSync>['status'], 'signed-out'>,
+  { dot: string; label: MessageKey }
+> = {
+  synced: { dot: 'bg-cerulean-strong', label: 'sync.status.synced' },
+  syncing: { dot: 'bg-iris animate-pulse', label: 'sync.status.syncing' },
+  offline: { dot: 'bg-fg-subtle', label: 'sync.status.offline' },
+  error: { dot: 'bg-terracotta-strong', label: 'sync.status.error' },
+};
+
+/** Explicit sync state (offline / syncing / synced / error); hidden when signed out. */
 export function SyncChip() {
   const { t } = useApp();
   const { status } = useSync();
-  const dot =
-    status === 'synced'
-      ? 'bg-cerulean-strong'
-      : status === 'syncing'
-        ? 'bg-iris animate-pulse'
-        : status === 'error'
-          ? 'bg-terracotta-strong'
-          : 'bg-fg-subtle';
+  if (status === 'signed-out') return null;
+  const { dot, label } = SYNC_CHIP_STYLE[status];
   return (
     <span
       role="status"
@@ -175,7 +179,7 @@ export function SyncChip() {
       data-testid="sync-status"
     >
       <span aria-hidden className={`size-2 rounded-pill ${dot}`} />
-      {t(`sync.status.${status}` as MessageKey)}
+      {t(label)}
     </span>
   );
 }

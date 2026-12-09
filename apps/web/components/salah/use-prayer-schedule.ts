@@ -7,7 +7,8 @@ import {
   type PrayerSchedule,
   type PrayerTimesInput,
 } from '@lamim/core';
-import { useMemo } from 'react';
+import { updateSettings } from '@lamim/db';
+import { useEffect, useMemo } from 'react';
 import { useApp } from '@/components/app/app-provider';
 import { useMinuteClock, type Clock } from './use-clock';
 
@@ -28,9 +29,38 @@ export interface PrayerScheduleState {
  * (date, lat, lng, method, asr), so this is cheap on every minute tick.
  */
 export function usePrayerSchedule(): PrayerScheduleState {
-  const { settings } = useApp();
+  const { db, profileId, settings } = useApp();
   const clock = useMinuteClock();
   const deviceZone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
+
+  // If location permission was already granted, auto-sync real-time GPS coordinates once.
+  useEffect(() => {
+    if (settings.lat !== null && settings.lng !== null) return;
+    if (typeof navigator === 'undefined' || !navigator.geolocation || !navigator.permissions)
+      return;
+    let cancelled = false;
+    void navigator.permissions
+      .query({ name: 'geolocation' })
+      .then((perm) => {
+        if (cancelled || perm.state !== 'granted') return;
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            if (!cancelled) {
+              void updateSettings(db, profileId, {
+                lat: pos.coords.latitude,
+                lng: pos.coords.longitude,
+              }).catch(() => {});
+            }
+          },
+          () => {},
+          { maximumAge: 300_000, timeout: 8_000 },
+        );
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [db, profileId, settings.lat, settings.lng]);
 
   const coords =
     settings.lat !== null && settings.lng !== null

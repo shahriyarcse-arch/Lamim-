@@ -18,6 +18,7 @@ import { isOnboardingComplete } from '@/lib/onboarding';
 interface AppContextValue {
   db: LamimDB;
   profileId: string;
+  profileName: string;
   settings: Settings;
   lang: Lang;
   locale: string;
@@ -134,6 +135,7 @@ function ReadyProvider({
   }, [db]);
 
   const settings = state?.settings;
+  const profileName = state?.profile?.name ?? 'Guest';
   const lang: Lang = settings?.lang ?? 'en';
   const onboardingComplete = Boolean(
     state &&
@@ -152,6 +154,7 @@ function ReadyProvider({
         ? {
             db,
             profileId,
+            profileName,
             settings,
             lang,
             locale: locale(lang),
@@ -160,7 +163,7 @@ function ReadyProvider({
             completeOnboarding,
           }
         : null,
-    [db, profileId, settings, lang, onboardingComplete, completeOnboarding],
+    [db, profileId, profileName, settings, lang, onboardingComplete, completeOnboarding],
   );
 
   useEffect(() => {

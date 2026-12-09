@@ -18,3 +18,11 @@ export function isOnboardingComplete(state: OnboardingStateInput): boolean {
     (!state.createdGuest && state.hadLegacyData),
   );
 }
+
+/** Extracts the user's last name for the personalized Salam greeting; null for Guest/empty. */
+export function extractLastName(fullName: string | undefined | null): string | null {
+  const trimmed = fullName?.trim();
+  if (!trimmed || trimmed === 'Guest') return null;
+  const parts = trimmed.split(/\s+/);
+  return parts[parts.length - 1] ?? null;
+}
