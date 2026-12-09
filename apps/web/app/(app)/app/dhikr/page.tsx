@@ -8,10 +8,10 @@ import {
   incrementDhikr,
   resetDhikr,
 } from '@lamim/db';
-import { Minus, RotateCcw } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { Minus, RotateCcw, Sparkles } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '@/components/app/app-provider';
 import { ProgressRing } from '@/components/dhikr/progress-ring';
 import { useMinuteClock } from '@/components/salah/use-clock';
@@ -21,12 +21,11 @@ const SELECTED_KEY = 'lamim:dhikr:preset';
 
 function vibrate(pattern: number | number[]) {
   try {
-    // Browsers reject vibration before a real user gesture; skip instead of logging errors.
     if ('vibrate' in navigator && (navigator.userActivation?.hasBeenActive ?? true)) {
       navigator.vibrate(pattern);
     }
   } catch {
-    /* unsupported (iOS Safari) — the visual press feedback still plays */
+    /* unsupported (iOS Safari) */
   }
 }
 
@@ -60,7 +59,7 @@ export default function DhikrPage() {
       const saved = localStorage.getItem(SELECTED_KEY);
       if (saved) setSelectedId(saved);
     } catch {
-      /* per-viewer convenience only */
+      /* ignore */
     }
   }, []);
   const preset = presets.find((p) => p.id === selectedId) ?? presets[0]!;
@@ -71,6 +70,7 @@ export default function DhikrPage() {
   const milestone = dhikrMilestone(count, preset.target);
 
   const [pulseKey, setPulseKey] = useState(0);
+  const [tapRipple, setTapRipple] = useState(0);
   const [announce, setAnnounce] = useState('');
   const [error, setError] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -89,6 +89,7 @@ export default function DhikrPage() {
   const tap = useCallback(() => {
     vibrate(15);
     setError(false);
+    setTapRipple((k) => k + 1);
     incrementDhikr(db, { profileId, date: today, presetId: preset.id })
       .then((next) => {
         if (dhikrMilestone(next, preset.target).reached) {
@@ -124,16 +125,25 @@ export default function DhikrPage() {
   const name = lang === 'bn' ? preset.bn : preset.latin;
 
   return (
-    <div className="grid gap-4">
-      <h1 className="text-h1 font-bold text-fg">{t('dhikr.title')}</h1>
-
-      <div
-        role="radiogroup"
-        aria-label={t('dhikr.presets')}
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2"
+    <div className="grid gap-5">
+      <motion.header
+        initial={reduce ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25 }}
+        className="flex flex-wrap items-center justify-between gap-3"
       >
+        <h1 className="text-h1 font-bold text-fg">{t('dhikr.title')}</h1>
+        <span className="inline-flex items-center gap-1.5 rounded-pill border border-border bg-surface px-3.5 py-1.5 text-caption font-semibold text-fg-muted shadow-card">
+          <Sparkles className="size-3.5 text-iris-text" aria-hidden />
+          {t('dhikr.totalToday', { count: total })}
+        </span>
+      </motion.header>
+
+      {/* Clean wrapped preset pills — no ugly horizontal scrollbar */}
+      <div role="radiogroup" aria-label={t('dhikr.presets')} className="flex flex-wrap gap-2">
         {presets.map((p) => {
           const active = p.id === preset.id;
+          const pCount = counts?.[p.id] ?? 0;
           return (
             <button
               key={p.id}
@@ -141,52 +151,91 @@ export default function DhikrPage() {
               role="radio"
               aria-checked={active}
               onClick={() => select(p.id)}
-              className={`shrink-0 rounded-pill border px-4 py-2 text-caption font-semibold whitespace-nowrap transition-colors ${
+              className={`relative inline-flex items-center gap-1.5 rounded-pill border px-3.5 py-1.5 text-caption font-semibold transition-all duration-200 active:scale-95 ${
                 active
-                  ? 'border-transparent bg-violet-strong text-white'
-                  : 'border-border bg-surface text-fg-muted hover:bg-surface-subtle hover:text-fg'
+                  ? 'border-transparent bg-violet-strong text-white shadow-card'
+                  : 'border-border bg-surface text-fg-muted hover:border-violet/40 hover:bg-surface-subtle hover:text-fg'
               }`}
             >
-              {lang === 'bn' ? p.bn : p.latin}
-              {counts?.[p.id] ? (
-                <span className="ml-1 opacity-80 tabular-nums">{nf.format(counts[p.id]!)}</span>
+              <span>{lang === 'bn' ? p.bn : p.latin}</span>
+              {pCount > 0 ? (
+                <span
+                  className={`rounded-pill px-1.5 py-0.5 text-micro tabular-nums ${
+                    active ? 'bg-white/20 text-white' : 'bg-surface-subtle text-fg'
+                  }`}
+                >
+                  {nf.format(pCount)}
+                </span>
               ) : null}
             </button>
           );
         })}
       </div>
 
-      {/* The whole card is the tap target: big, thumb-friendly, keyboard-operable (Space/Enter). */}
-      <button
-        type="button"
-        onClick={tap}
-        aria-label={t('dhikr.tapLabel', { name, count })}
-        className="grid min-h-[60dvh] touch-manipulation place-items-center gap-4 rounded-xl border border-border bg-surface p-6 shadow-card transition-transform select-none active:scale-[0.99]"
-      >
-        <span className="grid justify-items-center gap-2">
-          {preset.arabic ? (
-            <span lang="ar" dir="rtl" className="font-quran text-quran text-fg">
-              {preset.arabic}
+      {/* Celestial tactile tap sanctuary */}
+      <div className="bg-dawn relative overflow-hidden rounded-3xl p-px shadow-raised">
+        <button
+          type="button"
+          onClick={tap}
+          aria-label={t('dhikr.tapLabel', { name, count })}
+          className="relative grid min-h-[54dvh] w-full touch-manipulation place-items-center gap-5 overflow-hidden rounded-3xl bg-surface/95 p-6 transition-transform duration-150 select-none active:scale-[0.99] sm:p-8"
+        >
+          {/* Ambient breathing aura */}
+          <motion.span
+            aria-hidden
+            className="bg-celestial pointer-events-none absolute size-72 rounded-full opacity-15 blur-3xl"
+            {...(reduce
+              ? {}
+              : {
+                  animate: { scale: [1, 1.08, 1], opacity: [0.12, 0.2, 0.12] },
+                  transition: { duration: 6, repeat: Infinity, ease: 'easeInOut' },
+                })}
+          />
+
+          {/* Subtle tap ripple */}
+          <AnimatePresence>
+            {tapRipple > 0 && !reduce ? (
+              <motion.span
+                key={tapRipple}
+                aria-hidden
+                initial={{ scale: 0.4, opacity: 0.35 }}
+                animate={{ scale: 1.5, opacity: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.5, ease: 'easeOut' }}
+                className="pointer-events-none absolute size-56 rounded-full border border-cerulean/40"
+              />
+            ) : null}
+          </AnimatePresence>
+
+          <span className="relative grid justify-items-center gap-2 text-center">
+            {preset.arabic ? (
+              <span lang="ar" dir="rtl" className="font-quran text-quran text-fg">
+                {preset.arabic}
+              </span>
+            ) : null}
+            <span className="text-h3 font-bold text-fg">{name}</span>
+            <span className="text-caption text-fg-muted">
+              {lang === 'bn' ? preset.meaningBn : preset.meaning}
             </span>
-          ) : null}
-          <span className="text-lead font-semibold text-fg">{name}</span>
-          <span className="text-caption text-fg-muted">
-            {lang === 'bn' ? preset.meaningBn : preset.meaning}
           </span>
-        </span>
-        <span className="relative grid place-items-center">
-          <ProgressRing progress={milestone.progress} pulseKey={pulseKey} />
-          <span className="absolute grid justify-items-center">
-            <span className="text-display leading-none font-bold text-fg tabular-nums">
-              {nf.format(count)}
-            </span>
-            <span className="text-caption text-fg-muted tabular-nums">
-              {t('dhikr.milestone', { count, to: milestone.to })}
+
+          <span className="relative grid place-items-center">
+            <ProgressRing progress={milestone.progress} pulseKey={pulseKey} />
+            <span className="absolute grid justify-items-center">
+              <span className="text-display leading-none font-bold text-fg tabular-nums">
+                {nf.format(count)}
+              </span>
+              <span className="mt-1 text-caption font-medium text-fg-muted tabular-nums">
+                {t('dhikr.milestone', { count, to: milestone.to })}
+              </span>
             </span>
           </span>
-        </span>
-        <span className="text-caption text-fg-muted">{t('dhikr.tapHint')}</span>
-      </button>
+
+          <span className="relative rounded-pill border border-border/60 bg-surface-subtle/60 px-4 py-1 text-micro font-medium text-fg-muted">
+            {t('dhikr.tapHint')}
+          </span>
+        </button>
+      </div>
 
       <p role="status" aria-live="polite" className="sr-only">
         {announce}
@@ -200,36 +249,31 @@ export default function DhikrPage() {
         </p>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="text-caption font-medium text-fg-muted">
-          {t('dhikr.totalToday', { count: total })}
-        </p>
-        <div className="flex items-center gap-2">
-          <motion.button
-            type="button"
-            onClick={decrease}
-            disabled={count === 0}
-            {...(reduce ? {} : { whileTap: { scale: 0.94 } })}
-            className="inline-flex items-center gap-1.5 rounded-pill border border-border bg-surface px-4 py-2 text-caption font-semibold text-fg transition-colors hover:bg-surface-subtle disabled:opacity-45"
-          >
-            <Minus className="size-3.5" aria-hidden />
-            {t('dhikr.decrease')}
-          </motion.button>
-          <motion.button
-            type="button"
-            onClick={reset}
-            disabled={count === 0}
-            {...(reduce ? {} : { whileTap: { scale: 0.94 } })}
-            className={`inline-flex items-center gap-1.5 rounded-pill border px-4 py-2 text-caption font-semibold transition-colors disabled:opacity-45 ${
-              confirmReset
-                ? 'border-transparent bg-terracotta-strong text-white'
-                : 'border-border bg-surface text-fg hover:bg-surface-subtle'
-            }`}
-          >
-            <RotateCcw className="size-3.5" aria-hidden />
-            {confirmReset ? t('dhikr.resetConfirm') : t('dhikr.reset')}
-          </motion.button>
-        </div>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <motion.button
+          type="button"
+          onClick={decrease}
+          disabled={count === 0}
+          {...(reduce ? {} : { whileTap: { scale: 0.94 } })}
+          className="inline-flex items-center gap-1.5 rounded-pill border border-border bg-surface px-4 py-2 text-caption font-semibold text-fg transition-colors hover:bg-surface-subtle disabled:opacity-45"
+        >
+          <Minus className="size-3.5" aria-hidden />
+          {t('dhikr.decrease')}
+        </motion.button>
+        <motion.button
+          type="button"
+          onClick={reset}
+          disabled={count === 0}
+          {...(reduce ? {} : { whileTap: { scale: 0.94 } })}
+          className={`inline-flex items-center gap-1.5 rounded-pill border px-4 py-2 text-caption font-semibold transition-colors disabled:opacity-45 ${
+            confirmReset
+              ? 'border-transparent bg-terracotta-strong text-white'
+              : 'border-border bg-surface text-fg hover:bg-surface-subtle'
+          }`}
+        >
+          <RotateCcw className="size-3.5" aria-hidden />
+          {confirmReset ? t('dhikr.resetConfirm') : t('dhikr.reset')}
+        </motion.button>
       </div>
     </div>
   );

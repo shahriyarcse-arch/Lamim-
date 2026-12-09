@@ -2,10 +2,8 @@
 
 import {
   addDays,
-  computeSalahStreaks,
   getPrayerTimes,
   PRAYER_NAMES,
-  scoreSalahDay,
   type DateStr,
   type PrayerName,
   type SalahDayLog,
@@ -22,7 +20,6 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { motion, useReducedMotion } from 'motion/react';
 import { useCallback, useMemo, useState } from 'react';
 import { useApp } from '@/components/app/app-provider';
-import { DaySummary } from '@/components/salah/day-summary';
 import { SalahHeatmap } from '@/components/salah/heatmap';
 import { LocationCard } from '@/components/salah/location-card';
 import { NaflCard } from '@/components/salah/nafl-card';
@@ -30,7 +27,7 @@ import { NextPrayerCard } from '@/components/salah/next-prayer';
 import { PrayerRow, type ExtraPrayerItem } from '@/components/salah/prayer-row';
 import { usePrayerSchedule } from '@/components/salah/use-prayer-schedule';
 
-const STREAK_LOOKBACK_DAYS = 365;
+const LOOKBACK_DAYS = 730;
 const utcNoon = (d: DateStr) => Date.parse(`${d}T12:00:00Z`);
 const EMPTY_DAY: SalahDayLog = {};
 
@@ -44,9 +41,9 @@ export default function SalahPage() {
   const selected = picked && picked <= today ? picked : today;
   const [saveError, setSaveError] = useState(false);
 
-  // One indexed range read feeds the heatmap, streaks and the selected day; re-runs on every write.
+  // One indexed range read feeds the calendar grid and the selected day; re-runs on every write.
   const days = useLiveQuery(
-    () => getSalahRange(db, profileId, addDays(today, -STREAK_LOOKBACK_DAYS), today),
+    () => getSalahRange(db, profileId, addDays(today, -LOOKBACK_DAYS), today),
     [db, profileId, today],
   );
   const details = useLiveQuery(
@@ -84,11 +81,6 @@ export default function SalahPage() {
   );
 
   const dayLog = useMemo(() => days?.get(selected) ?? EMPTY_DAY, [days, selected]);
-  const score = useMemo(() => scoreSalahDay(dayLog), [dayLog]);
-  const streaks = useMemo(
-    () => computeSalahStreaks((d) => days?.get(d), today, STREAK_LOOKBACK_DAYS),
-    [days, today],
-  );
 
   const onChange = useCallback(
     (prayer: PrayerName, status: SalahStatus | null) => {
@@ -259,7 +251,6 @@ export default function SalahPage() {
         onToggleDuha={(v) => patchDetails({ sunnahKey: 'duha', sunnahValue: v })}
       />
 
-      <DaySummary score={score} streaks={streaks} />
       <SalahHeatmap today={today} selected={selected} days={days} onSelect={setPicked} />
     </div>
   );

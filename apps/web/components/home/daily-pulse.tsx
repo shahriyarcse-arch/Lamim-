@@ -52,7 +52,7 @@ export const DailyPulse = memo(function DailyPulse({
       <StatTile
         href="/app/habits"
         label={t('home.pulse.habits')}
-        value={`${nf.format(bestStreakDays)} ${t('salah.days')}`}
+        value={`${nf.format(bestStreakDays)} ${t('habits.days')}`}
         subtitle={t('home.pulse.active', { count: activeHabits })}
         delay={0.18}
         accentClass="bg-violet/10 text-violet-text"
