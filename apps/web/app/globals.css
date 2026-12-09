@@ -34,7 +34,7 @@
      Landing-only; the app keeps the 6 brand colors above. */
   --color-cream: #f3f0e7;
   --color-sand: #e8e4d8;
-  --color-ink: #111b33;
+  --color-ink: #131c31;
   --color-lime: #d6f065;
   --color-coral: #ff7a5c;
 
@@ -434,12 +434,12 @@ html.lenis body {
 
 /* ---- Landing tones (warm palette; gated by __tests__/contrast.test.ts) ------ */
 .tone-night {
-  --bg-app: #1c1d18;
-  --bg-surface: #25271f;
-  --bg-surface-subtle: #2a2c24;
+  --bg-app: #131c31;
+  --bg-surface: #19243d;
+  --bg-surface-subtle: #1f2c4a;
   --text-primary: #f3f0e7;
-  --text-secondary: #b8b5a8;
-  --text-tertiary: #9e9b8f;
+  --text-secondary: #c7d2e8;
+  --text-tertiary: #a7b5d4;
   --border-subtle: rgb(243 240 231 / 0.1);
   --border-focus: #007cd3;
   --brand-text-terracotta: #d98585;
