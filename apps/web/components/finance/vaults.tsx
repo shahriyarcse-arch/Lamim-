@@ -42,9 +42,11 @@ export function Vaults({ data, today }: { data: FinanceData; today: DateStr }) {
       {data.vaults.length === 0 ? (
         <p className="text-caption text-fg-muted">{t('finance.vaults.empty')}</p>
       ) : null}
-      <ul className="grid gap-4">
+      <ul className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-1">
         {data.vaults.map((v) => (
-          <VaultRow key={v.id} vault={v} data={data} today={today} />
+          <div key={v.id} className="min-w-[85%] shrink-0 snap-start sm:min-w-[320px]">
+            <VaultRow vault={v} data={data} today={today} />
+          </div>
         ))}
       </ul>
       <form
