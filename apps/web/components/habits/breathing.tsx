@@ -1,15 +1,16 @@
 'use client';
 
 import { BREATHING_478, breathingStateAt, type BreathPhase } from '@lamim/core';
+import { Play, Square, Wind } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { useApp } from '@/components/app/app-provider';
+import { AnimatedCard } from '@/components/ui/animated-card';
 
-const SIZE = 240;
+const SIZE = 236;
 const STROKE = 10;
 const R = (SIZE - STROKE) / 2;
 
-/** Gentle, distinct cues per phase (ignored where vibration is unsupported, e.g. iOS). */
 const HAPTICS: Record<BreathPhase, number | number[]> = {
   inhale: 40,
   hold: [20, 80, 20],
@@ -33,17 +34,15 @@ interface Shown {
 }
 
 /**
- * 4-7-8 breathing. Phase and countdown are driven by timers aligned to whole
- * seconds and read from the wall clock (correct after the tab was backgrounded,
- * and independent of requestAnimationFrame, which some WebViews pause). The ring
- * and orb are declarative motion animations sized to each phase, so React renders
- * only once per second.
+ * 4-7-8 breathing. Stops cleanly after 1 full round (Inhale -> Hold -> Exhale)
+ * instead of looping indefinitely, incrementing the completed-rounds counter.
  */
 export function BreathingCircle() {
   const { t, locale } = useApp();
   const reduce = useReducedMotion();
   const [running, setRunning] = useState(false);
   const [shown, setShown] = useState<Shown | null>(null);
+  const [completedRounds, setCompletedRounds] = useState(0);
   const nf = new Intl.NumberFormat(locale);
 
   useEffect(() => {
@@ -53,17 +52,23 @@ export function BreathingCircle() {
     let timer: ReturnType<typeof setTimeout>;
     const tick = () => {
       const s = breathingStateAt(performance.now() - start);
+      if (s.cycle >= 1) {
+        // 1 full round completed — stop automatically.
+        vibrate([40, 60, 40]);
+        setCompletedRounds((r) => r + 1);
+        setRunning(false);
+        setShown(null);
+        return;
+      }
       const next: Shown = {
         phase: s.phase,
         index: s.index,
         cycle: s.cycle,
         secondsLeft: Math.ceil(s.phaseRemainingMs / 1000),
       };
-      if (!prev || prev.index !== next.index || prev.cycle !== next.cycle)
-        vibrate(HAPTICS[next.phase]);
+      if (!prev || prev.index !== next.index) vibrate(HAPTICS[next.phase]);
       prev = next;
       setShown(next);
-      // Wake at the next whole-second (or phase) boundary.
       timer = setTimeout(tick, (s.phaseRemainingMs % 1000 || 1000) + 5);
     };
     tick();
@@ -77,26 +82,38 @@ export function BreathingCircle() {
 
   const phase = shown?.phase ?? null;
   const step = phase ? BREATHING_478.find((s) => s.phase === phase)! : null;
-  // Scale tells the story: grow while inhaling, stay full while holding, shrink while exhaling.
   const scale = reduce ? 1 : phase === 'inhale' || phase === 'hold' ? 1 : 0.62;
   const duration = reduce || !step ? 0 : phase === 'hold' ? 0 : step.ms / 1000;
 
   return (
-    <section
-      aria-labelledby="breath-heading"
-      className="grid justify-items-center gap-4 rounded-xl border border-border bg-surface p-6 shadow-card"
+    <AnimatedCard
+      labelledBy="breath-heading"
+      delay={0.08}
+      className="grid justify-items-center gap-5"
     >
-      <div className="grid gap-1 justify-self-stretch">
-        <h2 id="breath-heading" className="text-lead font-semibold text-fg">
-          {t('breath.title')}
-        </h2>
-        <p className="text-caption text-fg-muted">{t('breath.body')}</p>
+      <div className="flex w-full items-start justify-between gap-3">
+        <div className="grid gap-1">
+          <h2 id="breath-heading" className="text-lead font-semibold text-fg">
+            {t('breath.title')}
+          </h2>
+          <p className="text-caption text-fg-muted">{t('breath.body')}</p>
+        </div>
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-iris/10 text-iris-text">
+          <Wind className="size-4.5" aria-hidden />
+        </span>
       </div>
 
       <div className="relative grid place-items-center" style={{ width: SIZE, height: SIZE }}>
         <motion.div
           aria-hidden
-          className="bg-dawn absolute inset-6 rounded-full opacity-30"
+          className="bg-celestial absolute inset-6 rounded-full opacity-25 blur-xl"
+          initial={false}
+          animate={{ scale: running ? scale : 0.62 }}
+          transition={{ duration, ease: [0.4, 0, 0.2, 1] }}
+        />
+        <motion.div
+          aria-hidden
+          className="bg-dawn absolute inset-6 rounded-full opacity-35"
           initial={false}
           animate={{ scale: running ? scale : 0.62 }}
           transition={{ duration, ease: [0.4, 0, 0.2, 1] }}
@@ -152,18 +169,31 @@ export function BreathingCircle() {
         </div>
       </div>
 
-      <p className="text-caption text-fg-muted" data-testid="breath-cycles">
-        {t('breath.cycles', { count: shown?.cycle ?? 0 })}
+      <p className="text-caption font-medium text-fg-muted" data-testid="breath-cycles">
+        {t('breath.cycles', { count: completedRounds })}
       </p>
-      <button
+      <motion.button
         type="button"
         onClick={() => (running ? stop() : setRunning(true))}
-        className={`rounded-pill px-8 py-2 font-semibold transition-[filter] hover:brightness-110 active:brightness-95 ${
-          running ? 'border border-border text-fg' : 'bg-iris-strong text-white'
+        {...(reduce ? {} : { whileTap: { scale: 0.96 } })}
+        className={`inline-flex items-center gap-2 rounded-pill px-8 py-2.5 text-caption font-semibold transition-all ${
+          running
+            ? 'border border-border bg-surface-subtle text-fg hover:bg-surface'
+            : 'bg-iris-strong text-white shadow-card hover:brightness-110'
         }`}
       >
-        {running ? t('breath.stop') : t('breath.start')}
-      </button>
-    </section>
+        {running ? (
+          <>
+            <Square className="size-3.5 fill-current" aria-hidden />
+            {t('breath.stop')}
+          </>
+        ) : (
+          <>
+            <Play className="size-3.5 fill-current" aria-hidden />
+            {t('breath.start')}
+          </>
+        )}
+      </motion.button>
+    </AnimatedCard>
   );
 }

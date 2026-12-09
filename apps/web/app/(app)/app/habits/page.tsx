@@ -44,12 +44,7 @@ export default function HabitsPage() {
           ) : (
             <ul className="grid gap-4">
               {habits.map((item) => (
-                <HabitCard
-                  key={item.habit.id}
-                  item={item}
-                  minuteNow={clock.now}
-                  today={clock.wakingDate}
-                />
+                <HabitCard key={item.habit.id} item={item} today={clock.wakingDate} />
               ))}
             </ul>
           )}
