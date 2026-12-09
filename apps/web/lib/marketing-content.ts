@@ -117,7 +117,7 @@ export const MARKETING_COPY: Record<MarketingLang, MarketingCopy> = {
           '174 categories to sort your spending',
           'A monthly budget bar that shows how much is left',
           'Savings vaults for things like Hajj or an emergency fund',
-          'A zakat calculator: 2.5% of your zakatable wealth, once it reaches the nisab you set',
+          'Monthly cashflow chart, savings vaults, and live USD ↔ BDT exchange rates',
         ],
       },
       {
@@ -163,7 +163,7 @@ export const MARKETING_COPY: Record<MarketingLang, MarketingCopy> = {
       'Tahajjud',
       'Dhikr',
       'Sadaqah',
-      'Zakat',
+      'Sabr',
       'Patience',
     ],
     ayah: { label: 'From the Qur’an' },
@@ -197,11 +197,11 @@ export const MARKETING_COPY: Record<MarketingLang, MarketingCopy> = {
         },
         {
           q: 'What happens if I clear my browser data or change phones?',
-          a: 'Right now your records live only on that device. If you clear Lamim’s site data in the browser, they are deleted, and they will not move to a new phone by themselves. Backup is coming but is not available yet.',
+          a: 'Your records are stored locally on your device first (IndexedDB), so everything works offline. If you create an account or sign in, your data automatically syncs to the cloud so you never lose it.',
         },
         {
           q: 'How are prayer times calculated?',
-          a: 'On your phone, using your location and the date. In settings you can pick the Karachi or Muslim World League method, and Hanafi or standard Asr.',
+          a: 'On your phone, using your GPS location and the date, with regional calculation defaults handled automatically.',
         },
         {
           q: 'Can I use Lamim in Bengali?',
@@ -247,10 +247,10 @@ export const MARKETING_COPY: Record<MarketingLang, MarketingCopy> = {
       eyebrow: 'মুসলিমদের জন্য একটি ফ্রি অ্যাপ, ইন্টারনেট ছাড়াই চলে',
       title: 'দিনটা গুছিয়ে নিন, সালাত দিয়ে শুরু করে।',
       titleAccent: 'সালাত দিয়ে শুরু করে',
-      body: 'প্রতি ওয়াক্ত পড়া হলে টিক দিন। ট্যাপ করে যিকির গুনুন। আয়-খরচ লিখে রাখুন, আর দেখুন পুরোনো বদ অভ্যাসটা ছাড়ার পর কত দিন পেরোল। সবকিছু থাকে আপনার ফোনেই।',
+      body: 'প্রতি ওয়াক্ত পড়া হলে টিক দিন। ট্যাপ করে যিকির গুনুন। আয়-খরচ লিখে রাখুন, আর দেখুন পুরোনো বদ অভ্যাসটা ছাড়ার পর কত দিন পেরোল। ইন্টারনেট ছাড়াই চলে, চাইলে ক্লাউড ব্যাকআপও রাখতে পারবেন।',
       primaryCta: 'লামিম খুলুন',
       secondaryCta: 'ভেতরে কী আছে দেখুন',
-      note: 'ফ্রি। সাইন-আপ লাগে না। ইন্টারনেট ছাড়াই চলে।',
+      note: 'ফ্রি। অফলাইনে চলে। ঐচ্ছিক ক্লাউড সিঙ্ক।',
     },
     essence: {
       title: 'এসব হিসাব আমরা সাধারণত মাথাতেই রাখি।',
@@ -263,9 +263,9 @@ export const MARKETING_COPY: Record<MarketingLang, MarketingCopy> = {
         title: 'সালাত আসলে কেমন হচ্ছে, নিজেই দেখুন।',
         body: 'পাঁচ ওয়াক্তের প্রতিটির জন্য চিহ্ন দিন: জামাতে পড়েছেন, একা পড়েছেন, কাযা করেছেন, নাকি ছুটে গেছে। আপনার এলাকার সালাতের সময় ফোনেই হিসাব হয়, আর পরের ওয়াক্ত আসতে কত বাকি তা কাউন্টডাউনে দেখা যায়।',
         points: [
-          'গত ২১ দিনের সব ওয়াক্ত একটা গ্রিডে',
-          'পুরো পাঁচ ওয়াক্তের দিনের স্ট্রিক, আর অন্তত চার ওয়াক্তের দিনের স্ট্রিক',
-          'করাচি বা মুসলিম ওয়ার্ল্ড লীগ পদ্ধতি, হানাফি বা সাধারণ আসর',
+          'পুরো মাসের নামাজের ক্যালেন্ডার গ্রিড',
+          'ফরজ, সুন্নত, বিতর, তাহাজ্জুদ ও দুহা একসাথে লগ করুন',
+          'আপনার GPS লোকেশন অনুযায়ী অটোমেটিক নামাজের সময়সূচি',
           'ইংরেজি তারিখের পাশে আজকের হিজরি তারিখ',
         ],
       },
@@ -300,7 +300,7 @@ export const MARKETING_COPY: Record<MarketingLang, MarketingCopy> = {
           'খরচ ভাগ করে রাখার জন্য ১৭৪টি ক্যাটাগরি',
           'মাসের বাজেট থেকে কত বাকি আছে, একটা বারে দেখা যায়',
           'হজ বা জরুরি খরচের মতো লক্ষ্যের জন্য আলাদা সঞ্চয় ভল্ট',
-          'যাকাত ক্যালকুলেটর: আপনার ঠিক করা নিসাব ছুঁলে যাকাতযোগ্য সম্পদের ২.৫%',
+          'মাসিক আয়-ব্যয়ের অ্যানিমেটেড চার্ট, সেভিংস ভল্ট ও লাইভ USD ↔ BDT রেট',
         ],
       },
       {
@@ -337,7 +337,18 @@ export const MARKETING_COPY: Record<MarketingLang, MarketingCopy> = {
         },
       ],
     },
-    marquee: ['ফজর', 'যোহর', 'আসর', 'মাগরিব', 'ইশা', 'তাহাজ্জুদ', 'যিকির', 'সাদাকাহ', 'যাকাত', 'সবর'],
+    marquee: [
+      'ফজর',
+      'যোহর',
+      'আসর',
+      'মাগরিব',
+      'ইশা',
+      'তাহাজ্জুদ',
+      'যিকির',
+      'সাদাকাহ',
+      'ইস্তিগফার',
+      'সবর',
+    ],
     ayah: { label: 'কুরআন থেকে' },
     comingSoon: {
       title: 'যা নিয়ে কাজ চলছে',
@@ -365,7 +376,7 @@ export const MARKETING_COPY: Record<MarketingLang, MarketingCopy> = {
         },
         {
           q: 'আমার তথ্য কোথায় থাকে? অ্যাকাউন্ট খুলতে হবে?',
-          a: 'অ্যাকাউন্ট লাগবে না। আপনার সব তথ্য থাকে আপনার ফোন বা কম্পিউটারের ব্রাউজার স্টোরেজে (IndexedDB)। প্রোফাইল পেজে ব্যাকআপের জন্য একটা ঐচ্ছিক সাইন-ইন আছে, তবে ব্যাকআপ এখনো সবার জন্য চালু হয়নি, আর এটা ছাড়াই পুরো অ্যাপ ব্যবহার করা যায়।',
+          a: 'আপনার সব তথ্য প্রথমেই আপনার ডিভাইসের ব্রাউজার স্টোরেজে (IndexedDB) সেভ হয়, তাই অফলাইনেও নির্বিঘ্নে কাজ করে। আর আপনি অ্যাকাউন্টে সাইন ইন করলে ডেটা অটোমেটিক ক্লাউডে সিঙ্ক হয়ে সুরক্ষিত থাকে।',
         },
         {
           q: 'ব্রাউজারের ডেটা মুছে ফেললে বা ফোন বদলালে কী হবে?',
@@ -373,7 +384,7 @@ export const MARKETING_COPY: Record<MarketingLang, MarketingCopy> = {
         },
         {
           q: 'সালাতের সময় কীভাবে বের করা হয়?',
-          a: 'আপনার অবস্থান আর তারিখ ধরে, ফোনেই হিসাব হয়। সেটিংসে করাচি বা মুসলিম ওয়ার্ল্ড লীগ পদ্ধতি, আর হানাফি বা সাধারণ আসর বেছে নিতে পারবেন।',
+          a: 'আপনার GPS অবস্থান আর তারিখ ধরে ফোনেই অটোমেটিক হিসাব হয়।',
         },
         {
           q: 'লামিম কি বাংলায় চালানো যায়?',
