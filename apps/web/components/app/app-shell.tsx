@@ -35,7 +35,7 @@ function ShellGate({ children }: { children: ReactNode }) {
     <>
       <div className="grid min-h-dvh grid-rows-[auto_1fr] bg-app">
         <header className="sticky top-0 z-(--z-dock) border-b border-border bg-app/85 backdrop-blur-md">
-          <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-2">
+          <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-2 sm:px-6 lg:px-8">
             <span className="bg-celestial bg-clip-text text-h3 font-bold text-transparent">
               Lamim
             </span>
@@ -46,7 +46,7 @@ function ShellGate({ children }: { children: ReactNode }) {
           </div>
         </header>
         {/* Bottom padding keeps content clear of the fixed dock. */}
-        <main className="mx-auto w-full max-w-3xl px-4 pt-4 pb-32">{children}</main>
+        <main className="mx-auto w-full max-w-7xl px-4 pt-6 pb-32 sm:px-6 lg:px-8">{children}</main>
       </div>
       <BottomDock />
     </>

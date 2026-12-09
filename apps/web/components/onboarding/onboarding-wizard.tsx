@@ -95,7 +95,7 @@ export function OnboardingWizard() {
 
   return (
     <div className="grid min-h-dvh grid-rows-[auto_1fr] bg-app">
-      <header className="mx-auto flex w-full max-w-3xl items-center justify-between px-4 py-4">
+      <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-2">
           <span className="grid size-8 place-items-center rounded-lg border border-border bg-surface p-1 shadow-card">
             <svg viewBox="130 60 280 335" className="size-full" aria-hidden>
