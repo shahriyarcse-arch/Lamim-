@@ -42,7 +42,7 @@ export function BottomDock() {
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={`relative grid min-h-12 place-items-center gap-0.5 rounded-xl px-1 py-1 text-micro font-medium transition-colors duration-200 active:scale-95 ${
-                  active ? 'text-fg' : 'text-fg-muted hover:bg-surface-subtle hover:text-fg'
+                  active ? 'text-fg' : 'text-fg-muted hover:bg-surface-subtle/70 hover:text-fg'
                 }`}
               >
                 {active ? (
@@ -50,11 +50,16 @@ export function BottomDock() {
                     {...(reduce ? {} : { layoutId: 'dock-active-pill' })}
                     aria-hidden
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="bg-celestial absolute inset-x-2.5 top-0 h-0.5 rounded-pill"
+                    className="absolute inset-0 rounded-xl border border-cerulean/25 bg-cerulean/12 shadow-sm"
                   />
                 ) : null}
-                <Icon className="size-4.5" aria-hidden />
-                <span className="truncate">{t(label)}</span>
+                <Icon
+                  className={`relative z-10 size-4.5 transition-transform duration-200 ${
+                    active ? 'scale-110 text-cerulean-text' : ''
+                  }`}
+                  aria-hidden
+                />
+                <span className="relative z-10 truncate font-semibold">{t(label)}</span>
               </Link>
             </li>
           );
