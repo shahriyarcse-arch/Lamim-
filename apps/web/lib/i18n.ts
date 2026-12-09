@@ -288,6 +288,24 @@ const en = {
   'status.alone': 'Alone',
   'status.qaza': 'Qaza',
   'status.missed': 'Missed',
+  'onboarding.step': 'Step {step} of 2',
+  'onboarding.welcomeTitle': 'Assalamu alaikum, welcome to Lamim',
+  'onboarding.welcomeSubtitle': 'Let’s set up your space in less than a minute.',
+  'onboarding.languageLabel': 'Language',
+  'onboarding.nameLabel': 'Your name',
+  'onboarding.namePlaceholder': 'e.g. Abdullah',
+  'onboarding.nameRequired': 'Please enter your name to continue.',
+  'onboarding.continue': 'Continue',
+  'onboarding.alreadyHaveAccount': 'Already have an account? Sign in',
+  'onboarding.cloudTitle': 'Keep your data safe',
+  'onboarding.cloudSubtitle':
+    'Create a free account or sign in so your prayers, dhikr and finances stay safe even if you clear browser data or switch devices.',
+  'onboarding.back': 'Back',
+  'onboarding.skipLocal': 'Use on this device only',
+  'onboarding.localWarning':
+    'Without an account, your data lives only in this browser and will be lost if you clear browser cache/site data. You can back up anytime in Profile.',
+  'onboarding.networkHint':
+    'Cloud sync server is currently unreachable. You can continue on this device now and sign in later from Profile.',
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -572,6 +590,24 @@ const bn: Record<MessageKey, string> = {
   'status.alone': 'একা',
   'status.qaza': 'কাযা',
   'status.missed': 'ছুটে গেছে',
+  'onboarding.step': 'ধাপ {step} / ২',
+  'onboarding.welcomeTitle': 'আসসালামু আলাইকুম, লামিমে স্বাগতম',
+  'onboarding.welcomeSubtitle': 'এক মিনিটের মধ্যেই আপনার ড্যাশবোর্ড সাজিয়ে নিন।',
+  'onboarding.languageLabel': 'ভাষা',
+  'onboarding.nameLabel': 'আপনার নাম',
+  'onboarding.namePlaceholder': 'যেমন: আব্দুল্লাহ',
+  'onboarding.nameRequired': 'সামনে যেতে আপনার নাম লিখুন।',
+  'onboarding.continue': 'এগিয়ে যান',
+  'onboarding.alreadyHaveAccount': 'আগে থেকেই অ্যাকাউন্ট আছে? সাইন ইন করুন',
+  'onboarding.cloudTitle': 'আপনার ডেটা সুরক্ষিত রাখুন',
+  'onboarding.cloudSubtitle':
+    'ফ্রি অ্যাকাউন্ট খুলুন বা সাইন ইন করুন—যাতে ব্রাউজার ক্যাশ ক্লিয়ার করলেও বা অন্য ডিভাইসে গেলেও আপনার সালাত, জিকির ও হিসাব না হারায়।',
+  'onboarding.back': 'পেছনে',
+  'onboarding.skipLocal': 'আপাতত শুধু এই ডিভাইসে ব্যবহার করুন',
+  'onboarding.localWarning':
+    'অ্যাকাউন্ট ছাড়া ডেটা শুধু এই ব্রাউজারেই থাকবে এবং ক্যাশ/সাইট ডেটা ক্লিয়ার করলে মুছে যাবে। পরে প্রোফাইল থেকে ব্যাকআপ চালু করতে পারবেন।',
+  'onboarding.networkHint':
+    'ক্লাউড সিঙ্ক সার্ভারের সাথে এখন সংযোগ করা যাচ্ছে না। আপনি এখন এই ডিভাইসে শুরু করে পরে প্রোফাইল থেকে সাইন ইন করতে পারবেন।',
 };
 
 export type Lang = 'en' | 'bn';

@@ -1,6 +1,6 @@
 'use client';
 
-import { bootstrap, getSettings, type LamimDB, type Settings } from '@lamim/db';
+import { bootstrap, getProfile, getSettings, type LamimDB, type Settings } from '@lamim/db';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   createContext,
@@ -13,6 +13,7 @@ import {
 } from 'react';
 import { getDb } from '@/lib/db';
 import { createT, locale, type Lang, type Translate } from '@/lib/i18n';
+import { isOnboardingComplete } from '@/lib/onboarding';
 
 interface AppContextValue {
   db: LamimDB;
@@ -21,6 +22,8 @@ interface AppContextValue {
   lang: Lang;
   locale: string;
   t: Translate;
+  onboardingComplete: boolean;
+  completeOnboarding: () => Promise<void>;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -33,7 +36,7 @@ export function useApp(): AppContextValue {
 
 type BootState =
   | { status: 'loading' }
-  | { status: 'ready'; profileId: string }
+  | { status: 'ready'; profileId: string; createdGuest: boolean; hadLegacyData: boolean }
   | { status: 'error'; error: Error };
 
 /** Boot screens render before settings exist: English first (matches SSR), then the browser language. */
@@ -55,7 +58,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setBoot({ status: 'loading' });
     bootstrap(getDb(), { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone })
       .then((res) => {
-        if (!cancelled) setBoot({ status: 'ready', profileId: res.profileId });
+        if (!cancelled) {
+          setBoot({
+            status: 'ready',
+            profileId: res.profileId,
+            createdGuest: res.createdGuest,
+            hadLegacyData:
+              res.importResult.status === 'imported' ||
+              res.importResult.status === 'already-migrated',
+          });
+        }
       })
       .catch((error: unknown) => {
         console.error(JSON.stringify({ event: 'app.bootstrap.failed', message: String(error) }));
@@ -77,7 +89,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }
   if (boot.status === 'loading') return <BootSplash label={bootT('app.loading')} />;
   return (
-    <ReadyProvider profileId={boot.profileId} bootT={bootT}>
+    <ReadyProvider
+      profileId={boot.profileId}
+      createdGuest={boot.createdGuest}
+      hadLegacyData={boot.hadLegacyData}
+      bootT={bootT}
+    >
       {children}
     </ReadyProvider>
   );
@@ -85,20 +102,65 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
 function ReadyProvider({
   profileId,
+  createdGuest,
+  hadLegacyData,
   bootT,
   children,
 }: {
   profileId: string;
+  createdGuest: boolean;
+  hadLegacyData: boolean;
   bootT: Translate;
   children: ReactNode;
 }) {
   const db = getDb();
-  const settings = useLiveQuery(() => getSettings(db, profileId), [db, profileId]);
+  const state = useLiveQuery(async () => {
+    const [settings, profile, onboardingMeta, authMeta] = await Promise.all([
+      getSettings(db, profileId),
+      getProfile(db, profileId),
+      db.meta.get('onboardingDone'),
+      db.meta.get('auth'),
+    ]);
+    return {
+      settings,
+      profile,
+      onboardingDone: onboardingMeta?.value === true,
+      hasAuth: Boolean(authMeta?.value),
+    };
+  }, [db, profileId]);
+
+  const completeOnboarding = useCallback(async () => {
+    await db.meta.put({ key: 'onboardingDone', value: true });
+  }, [db]);
+
+  const settings = state?.settings;
   const lang: Lang = settings?.lang ?? 'en';
+  const onboardingComplete = Boolean(
+    state &&
+    isOnboardingComplete({
+      onboardingDone: state.onboardingDone,
+      hasAuth: state.hasAuth,
+      profileName: state.profile?.name,
+      createdGuest,
+      hadLegacyData,
+    }),
+  );
+
   const value = useMemo<AppContextValue | null>(
     () =>
-      settings ? { db, profileId, settings, lang, locale: locale(lang), t: createT(lang) } : null,
-    [db, profileId, settings, lang],
+      settings
+        ? {
+            db,
+            profileId,
+            settings,
+            lang,
+            locale: locale(lang),
+            t: createT(lang),
+            onboardingComplete,
+            completeOnboarding,
+          }
+        : null,
+    [db, profileId, settings, lang, onboardingComplete, completeOnboarding],
   );
 
   useEffect(() => {
