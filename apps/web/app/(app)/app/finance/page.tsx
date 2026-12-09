@@ -10,6 +10,7 @@ import { CashflowChart } from '@/components/finance/cashflow-chart';
 import { EntryForm } from '@/components/finance/entry-form';
 import { EntryList } from '@/components/finance/entry-list';
 import { FxCard } from '@/components/finance/fx-card';
+import { SummaryCard } from '@/components/finance/summary-card';
 import { useFinance } from '@/components/finance/use-finance';
 import { Vaults } from '@/components/finance/vaults';
 import { useMinuteClock } from '@/components/salah/use-clock';
@@ -78,6 +79,7 @@ export default function FinancePage() {
         <div aria-busy className="min-h-64 animate-pulse rounded-xl bg-surface-subtle" />
       ) : (
         <>
+          <SummaryCard data={data} />
           <EntryForm data={data} today={today} />
           <CashflowChart data={data} />
           <EntryList data={data} />
