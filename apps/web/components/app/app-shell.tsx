@@ -50,7 +50,7 @@ function ShellGate({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-(--z-dock) border-b border-border bg-app/85 backdrop-blur-md">
           <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-2 sm:px-6 lg:px-8">
             <span className="bg-celestial bg-clip-text text-h3 font-bold text-transparent">
-              Lamim
+              {t('app.brand')}
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -99,7 +99,7 @@ function ShellGate({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => setAccountOpen(false)}
-                aria-label="Close"
+                aria-label={t('app.close')}
                 className="absolute top-3 right-3 z-10 inline-flex size-8 items-center justify-center rounded-pill border border-border bg-surface-subtle text-fg-muted hover:text-fg"
               >
                 <X className="size-4" aria-hidden />

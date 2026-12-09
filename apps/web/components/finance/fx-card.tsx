@@ -82,7 +82,7 @@ export function FxCard({ data }: { data: FinanceData }) {
           {data.fx?.source.startsWith('live') ? (
             <span className="inline-flex items-center gap-1 rounded-pill bg-cerulean/12 px-2 py-0.5 text-micro font-semibold text-cerulean-text">
               <span className="size-1.5 rounded-full bg-cerulean-strong" aria-hidden />
-              LIVE
+              {t('finance.fx.live')}
             </span>
           ) : null}
         </div>

@@ -136,7 +136,7 @@ export function OnboardingWizard() {
             </svg>
           </span>
           <span className="bg-celestial bg-clip-text text-h3 font-bold text-transparent">
-            Lamim
+            {t('app.brand')}
           </span>
         </div>
         <ThemeToggle />
