@@ -113,17 +113,18 @@ async function putKv(
   }
 }
 
-/** Manual rate (e.g. 1 USD = 121.53 BDT → 121_530_000). Bounded to plausible values. */
+/** Stores USD→BDT rate (manual or live API). Bounded to plausible values. */
 export async function setFxRate(
   db: LamimDB,
   rateMicro: FxRateMicro,
   now = Date.now(),
+  source: string = 'manual',
 ): Promise<void> {
   if (!Number.isSafeInteger(rateMicro) || rateMicro < 1_000_000 || rateMicro > 1_000_000_000) {
     throw new FinanceError('Exchange rate must be between 1 and 1000');
   }
   await db.transaction('rw', db.kv, db.syncQueue, () =>
-    putKv(db, GLOBAL_PROFILE_ID, FX_KEY, { rateMicro, at: now, source: 'manual' }, now),
+    putKv(db, GLOBAL_PROFILE_ID, FX_KEY, { rateMicro, at: now, source }, now),
   );
 }
 
@@ -284,6 +285,25 @@ export async function createVault(
     await enqueueSync(db, 'vaults', vault.id, 'put', now);
   });
   return vault;
+}
+
+export async function deleteVault(
+  db: LamimDB,
+  profileId: string,
+  id: string,
+  now = Date.now(),
+): Promise<void> {
+  await db.transaction('rw', db.vaults, db.syncQueue, async () => {
+    const existing = await db.vaults.get(id);
+    if (!existing || existing.deletedAt !== null || existing.profileId !== profileId) {
+      throw new FinanceError('Vault not found', 'not_found');
+    }
+    await db.vaults.update(id, {
+      deletedAt: now,
+      updatedAt: nextUpdatedAt(existing.updatedAt, now),
+    });
+    await enqueueSync(db, 'vaults', id, 'delete', now);
+  });
 }
 
 export interface VaultMoveInput {

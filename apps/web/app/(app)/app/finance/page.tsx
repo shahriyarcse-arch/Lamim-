@@ -4,6 +4,7 @@ import { CURRENCIES, type Currency } from '@lamim/core';
 import { updateSettings } from '@lamim/db';
 import { motion, useReducedMotion } from 'motion/react';
 import { useApp } from '@/components/app/app-provider';
+import { CashflowChart } from '@/components/finance/cashflow-chart';
 import { EntryForm } from '@/components/finance/entry-form';
 import { EntryList } from '@/components/finance/entry-list';
 import { FxCard } from '@/components/finance/fx-card';
@@ -62,14 +63,13 @@ export default function FinancePage() {
       ) : (
         <>
           <SummaryCard data={data} />
+          <CashflowChart data={data} />
           <div className="grid gap-6 lg:grid-cols-2">
             <EntryForm data={data} today={today} />
             <EntryList data={data} />
           </div>
           <Vaults data={data} today={today} />
-          {data.currency === 'BDT' || data.summary.needsRate || data.fx ? (
-            <FxCard data={data} />
-          ) : null}
+          <FxCard data={data} />
         </>
       )}
     </div>

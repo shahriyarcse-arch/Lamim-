@@ -3,6 +3,7 @@ import {
   addEntry,
   createVault,
   deleteEntry,
+  deleteVault,
   depositToVault,
   FinanceError,
   getFxRate,
@@ -344,5 +345,18 @@ describe('exchange rate and budget', () => {
     await expect(setMonthlyBudget(db, P, { amountMinor: 0, currency: 'BDT' })).rejects.toThrow(
       FinanceError,
     );
+  });
+
+  it('deletes a vault and hides it from listVaults', async () => {
+    const { db } = freshEnv();
+    const v = await createVault(db, {
+      profileId: P,
+      name: 'Gadget',
+      targetMinor: 100_00,
+      currency: 'BDT',
+    });
+    expect(await listVaults(db, P)).toHaveLength(1);
+    await deleteVault(db, P, v.id);
+    expect(await listVaults(db, P)).toHaveLength(0);
   });
 });

@@ -1,17 +1,13 @@
 'use client';
 
 import { convertMinor, progressPercent, type DateStr } from '@lamim/core';
-import { createVault, depositToVault, withdrawFromVault, type Vault } from '@lamim/db';
-import { useId, useState } from 'react';
+import { createVault, deleteVault, depositToVault, withdrawFromVault, type Vault } from '@lamim/db';
+import { PiggyBank, Trash2 } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { useId, useRef, useState } from 'react';
 import { useApp } from '@/components/app/app-provider';
-import {
-  cardClass,
-  inputClass,
-  MoneyField,
-  parseAmount,
-  primaryButton,
-  secondaryButton,
-} from './money-field';
+import { AnimatedCard } from '@/components/ui/animated-card';
+import { inputClass, MoneyField, parseAmount, primaryButton, secondaryButton } from './money-field';
 import { financeErrorMessage, useMoney, type FinanceData } from './use-finance';
 
 export function Vaults({ data, today }: { data: FinanceData; today: DateStr }) {
@@ -34,10 +30,15 @@ export function Vaults({ data, today }: { data: FinanceData; today: DateStr }) {
   };
 
   return (
-    <section aria-labelledby="vaults-heading" className={cardClass}>
-      <h2 id="vaults-heading" className="text-lead font-semibold text-fg">
-        {t('finance.vaults.title')}
-      </h2>
+    <AnimatedCard labelledBy="vaults-heading" delay={0.12} className="grid gap-4">
+      <div className="flex items-center gap-2">
+        <span className="grid size-8 place-items-center rounded-xl bg-iris/10 text-iris-text">
+          <PiggyBank className="size-4" aria-hidden />
+        </span>
+        <h2 id="vaults-heading" className="text-lead font-semibold text-fg">
+          {t('finance.vaults.title')}
+        </h2>
+      </div>
       {data.vaults.length === 0 ? (
         <p className="text-caption text-fg-muted">{t('finance.vaults.empty')}</p>
       ) : null}
@@ -82,16 +83,20 @@ export function Vaults({ data, today }: { data: FinanceData; today: DateStr }) {
           {error}
         </p>
       ) : null}
-    </section>
+    </AnimatedCard>
   );
 }
 
 function VaultRow({ vault, data, today }: { vault: Vault; data: FinanceData; today: DateStr }) {
   const { db, profileId, t } = useApp();
+  const reduce = useReducedMotion();
   const money = useMoney();
   const [amount, setAmount] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const deleteTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
   const pct = progressPercent(vault.savedMinor, vault.targetMinor);
   const rate = data.fx?.rateMicro ?? null;
   const show = (minor: number) =>
@@ -122,11 +127,42 @@ function VaultRow({ vault, data, today }: { vault: Vault; data: FinanceData; tod
     }
   };
 
+  const handleDelete = () => {
+    if (!confirmDelete) {
+      setConfirmDelete(true);
+      clearTimeout(deleteTimer.current);
+      deleteTimer.current = setTimeout(() => setConfirmDelete(false), 3000);
+      return;
+    }
+    setBusy(true);
+    deleteVault(db, profileId, vault.id)
+      .catch((e: unknown) => setError(financeErrorMessage(e, t)))
+      .finally(() => setBusy(false));
+  };
+
   return (
-    <li className="grid gap-2 rounded-lg border border-border p-4" data-testid="vault">
-      <div className="flex items-baseline justify-between gap-2">
-        <h3 className="text-body font-semibold text-fg">{vault.name}</h3>
-        <span className="text-caption font-semibold text-fg tabular-nums">{pct}%</span>
+    <li
+      className="grid gap-3 rounded-xl border border-border bg-surface-subtle/30 p-4"
+      data-testid="vault"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-baseline gap-2">
+          <h3 className="text-body font-semibold text-fg">{vault.name}</h3>
+          <span className="text-caption font-bold text-cerulean-text tabular-nums">{pct}%</span>
+        </div>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={handleDelete}
+          className={`inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-micro font-semibold transition-colors ${
+            confirmDelete
+              ? 'bg-terracotta-strong text-white'
+              : 'border border-border text-fg-muted hover:bg-surface-subtle hover:text-terracotta-text'
+          }`}
+        >
+          <Trash2 className="size-3" aria-hidden />
+          {confirmDelete ? t('finance.vaults.deleteConfirm') : t('finance.vaults.delete')}
+        </button>
       </div>
       <div
         role="progressbar"
@@ -134,11 +170,13 @@ function VaultRow({ vault, data, today }: { vault: Vault; data: FinanceData; tod
         aria-valuemax={100}
         aria-valuenow={pct}
         aria-label={vault.name}
-        className="h-3 overflow-hidden rounded-pill bg-surface-subtle"
+        className="h-2.5 overflow-hidden rounded-pill bg-surface-subtle"
       >
-        <div
-          className="bg-celestial h-full rounded-pill transition-[width] duration-300"
-          style={{ width: `${pct}%` }}
+        <motion.div
+          className="bg-celestial h-full rounded-pill"
+          initial={reduce ? false : { width: 0 }}
+          animate={{ width: `${pct}%` }}
+          transition={{ duration: 0.45, ease: [0.4, 0, 0.2, 1] }}
         />
       </div>
       <p className="text-caption text-fg-muted">
