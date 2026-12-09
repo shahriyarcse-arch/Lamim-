@@ -143,9 +143,17 @@ export const SalahHeatmap = memo(function SalahHeatmap({ today, selected, days, 
                 score.prayed,
                 score.logged,
               )} ${isSelected ? 'outline-2 outline-offset-2 outline-focus' : ''} ${
-                date === today ? 'ring-1 ring-fg-subtle ring-inset' : ''
+                date === today ? 'ring-2 ring-cerulean-strong/70' : ''
               }`}
             >
+              {date === today && !reduce ? (
+                <motion.span
+                  aria-hidden
+                  animate={{ scale: [1, 1.16, 1], opacity: [0.65, 0.12, 0.65] }}
+                  transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+                  className="pointer-events-none absolute inset-0 rounded-xl border-2 border-cerulean-strong"
+                />
+              ) : null}
               {fmt.day.format(dayNum)}
               {score.isPerfectOnTime ? (
                 <Star
