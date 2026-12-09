@@ -164,11 +164,11 @@ export async function getSalahDayDetails(
 
 export interface SalahDayDetailsPatch {
   jummah?: boolean;
-  tahajjud?: boolean;
+  tahajjud?: boolean | string;
   tahajjudRakat?: number;
   witr?: boolean | number;
   sunnahKey?: string;
-  sunnahValue?: boolean;
+  sunnahValue?: boolean | string;
 }
 
 /** Updates Sunnah, Witr, Jummah, or Tahajjud flags for a waking day and queues sync. */
@@ -183,8 +183,11 @@ export async function updateSalahDayDetails(
     const existing = await db.salahDays.where('[profileId+date]').equals([profileId, date]).first();
     const sunnah = { ...(existing?.sunnah ?? {}) };
     if (patch.sunnahKey !== undefined) {
-      if (patch.sunnahValue) sunnah[patch.sunnahKey] = true;
-      else delete sunnah[patch.sunnahKey];
+      if (patch.sunnahValue === false || patch.sunnahValue === undefined) {
+        delete sunnah[patch.sunnahKey];
+      } else {
+        sunnah[patch.sunnahKey] = patch.sunnahValue;
+      }
     }
     if (existing) {
       await db.salahDays.update(existing.id, {

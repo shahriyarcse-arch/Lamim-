@@ -8,27 +8,30 @@ import { AnimatedCard } from '@/components/ui/animated-card';
 
 const RAKAT_OPTIONS = [2, 4, 6, 8, 12] as const;
 
+export type NaflStatus = 'prayed' | 'missed' | null;
+
 interface Props {
-  tahajjud: boolean;
+  tahajjudStatus: NaflStatus;
   tahajjudRakat: number;
-  duha: boolean;
+  duhaStatus: NaflStatus;
   disabled: boolean;
-  onToggleTahajjud: (next: boolean) => void;
+  onChangeTahajjud: (next: NaflStatus) => void;
   onChangeTahajjudRakat: (rakat: number) => void;
-  onToggleDuha: (next: boolean) => void;
+  onChangeDuha: (next: NaflStatus) => void;
 }
 
 /**
- * Voluntary night & morning prayers (Tahajjud with quick rakat pills + Duha/Ishraq).
+ * Voluntary night & morning prayers (Tahajjud with quick rakat pills + Duha/Ishraq),
+ * using the same Prayed / Missed / Clear pill controls as Farz prayers.
  */
 export const NaflCard = memo(function NaflCard({
-  tahajjud,
+  tahajjudStatus,
   tahajjudRakat,
-  duha,
+  duhaStatus,
   disabled,
-  onToggleTahajjud,
+  onChangeTahajjud,
   onChangeTahajjudRakat,
-  onToggleDuha,
+  onChangeDuha,
 }: Props) {
   const { t, locale } = useApp();
   const reduce = useReducedMotion();
@@ -40,7 +43,7 @@ export const NaflCard = memo(function NaflCard({
         <span className="grid size-8 place-items-center rounded-xl bg-violet/12 text-violet-text">
           <Moon className="size-4" aria-hidden />
         </span>
-        <h2 id="nafl-heading" className="text-lead font-semibold text-fg">
+        <h2 id="nafl-heading" className="text-body font-semibold text-fg sm:text-lead">
           {t('salah.nafl.title')}
         </h2>
       </div>
@@ -49,35 +52,68 @@ export const NaflCard = memo(function NaflCard({
         {/* Tahajjud card */}
         <div
           className={`grid gap-3 rounded-2xl border p-4 transition-colors ${
-            tahajjud ? 'border-violet/40 bg-violet/6' : 'border-border bg-surface-subtle/40'
+            tahajjudStatus === 'prayed'
+              ? 'border-violet/40 bg-violet/6'
+              : tahajjudStatus === 'missed'
+                ? 'border-terracotta/40 bg-terracotta/6'
+                : 'border-border bg-surface-subtle/40'
           }`}
         >
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <span className="grid size-9 place-items-center rounded-xl bg-iris/12 text-iris-text">
-                <MoonStar className="size-4.5" aria-hidden />
+              <span className="grid size-8 place-items-center rounded-xl bg-iris/12 text-iris-text sm:size-9">
+                <MoonStar className="size-4" aria-hidden />
               </span>
               <span className="text-body font-semibold text-fg">{t('salah.nafl.tahajjud')}</span>
             </div>
+            {tahajjudStatus !== null ? (
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => onChangeTahajjud(null)}
+                className="text-caption font-medium text-fg-muted hover:text-fg disabled:opacity-45"
+              >
+                {t('salah.clear')}
+              </button>
+            ) : null}
+          </div>
+
+          <div
+            role="radiogroup"
+            aria-label={t('salah.nafl.tahajjud')}
+            className="grid grid-cols-2 gap-2"
+          >
             <button
               type="button"
-              role="switch"
-              aria-checked={tahajjud}
+              role="radio"
+              aria-checked={tahajjudStatus === 'prayed'}
               disabled={disabled}
-              onClick={() => onToggleTahajjud(!tahajjud)}
-              className={`relative h-7 w-12 shrink-0 rounded-pill border transition-colors ${
-                tahajjud ? 'border-transparent bg-violet-strong' : 'border-border bg-surface-subtle'
+              onClick={() => onChangeTahajjud(tahajjudStatus === 'prayed' ? null : 'prayed')}
+              className={`flex min-h-10 items-center justify-center rounded-pill border px-3 py-1.5 text-caption font-semibold transition-all duration-200 active:scale-[0.97] disabled:opacity-45 ${
+                tahajjudStatus === 'prayed'
+                  ? 'border-transparent bg-violet-strong text-white shadow-card'
+                  : 'border-border bg-surface text-fg hover:border-border-strong'
               }`}
             >
-              <span
-                className={`block size-5 rounded-pill bg-white shadow-sm transition-transform ${
-                  tahajjud ? 'translate-x-6' : 'translate-x-0.5'
-                }`}
-              />
+              {t('salah.nafl.prayed')}
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={tahajjudStatus === 'missed'}
+              disabled={disabled}
+              onClick={() => onChangeTahajjud(tahajjudStatus === 'missed' ? null : 'missed')}
+              className={`flex min-h-10 items-center justify-center rounded-pill border px-3 py-1.5 text-caption font-semibold transition-all duration-200 active:scale-[0.97] disabled:opacity-45 ${
+                tahajjudStatus === 'missed'
+                  ? 'border-transparent bg-terracotta-strong text-white shadow-card'
+                  : 'border-border bg-surface text-fg hover:border-border-strong'
+              }`}
+            >
+              {t('status.missed')}
             </button>
           </div>
 
-          {tahajjud ? (
+          {tahajjudStatus === 'prayed' ? (
             <div className="flex flex-wrap items-center gap-1.5 border-t border-border/60 pt-2.5">
               {RAKAT_OPTIONS.map((r) => {
                 const active = (tahajjudRakat || 2) === r;
@@ -104,32 +140,67 @@ export const NaflCard = memo(function NaflCard({
 
         {/* Duha / Ishraq card */}
         <div
-          className={`flex items-center justify-between gap-3 self-start rounded-2xl border p-4 transition-colors ${
-            duha ? 'border-cerulean/40 bg-cerulean/6' : 'border-border bg-surface-subtle/40'
+          className={`grid gap-3 self-start rounded-2xl border p-4 transition-colors ${
+            duhaStatus === 'prayed'
+              ? 'border-cerulean/40 bg-cerulean/6'
+              : duhaStatus === 'missed'
+                ? 'border-terracotta/40 bg-terracotta/6'
+                : 'border-border bg-surface-subtle/40'
           }`}
         >
-          <div className="flex items-center gap-2.5">
-            <span className="grid size-9 place-items-center rounded-xl bg-terracotta/12 text-terracotta-text">
-              <Sun className="size-4.5" aria-hidden />
-            </span>
-            <span className="text-body font-semibold text-fg">{t('salah.nafl.duha')}</span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <span className="grid size-8 place-items-center rounded-xl bg-terracotta/12 text-terracotta-text sm:size-9">
+                <Sun className="size-4" aria-hidden />
+              </span>
+              <span className="text-body font-semibold text-fg">{t('salah.nafl.duha')}</span>
+            </div>
+            {duhaStatus !== null ? (
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => onChangeDuha(null)}
+                className="text-caption font-medium text-fg-muted hover:text-fg disabled:opacity-45"
+              >
+                {t('salah.clear')}
+              </button>
+            ) : null}
           </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={duha}
-            disabled={disabled}
-            onClick={() => onToggleDuha(!duha)}
-            className={`relative h-7 w-12 shrink-0 rounded-pill border transition-colors ${
-              duha ? 'border-transparent bg-cerulean-strong' : 'border-border bg-surface-subtle'
-            }`}
+
+          <div
+            role="radiogroup"
+            aria-label={t('salah.nafl.duha')}
+            className="grid grid-cols-2 gap-2"
           >
-            <span
-              className={`block size-5 rounded-pill bg-white shadow-sm transition-transform ${
-                duha ? 'translate-x-6' : 'translate-x-0.5'
+            <button
+              type="button"
+              role="radio"
+              aria-checked={duhaStatus === 'prayed'}
+              disabled={disabled}
+              onClick={() => onChangeDuha(duhaStatus === 'prayed' ? null : 'prayed')}
+              className={`flex min-h-10 items-center justify-center rounded-pill border px-3 py-1.5 text-caption font-semibold transition-all duration-200 active:scale-[0.97] disabled:opacity-45 ${
+                duhaStatus === 'prayed'
+                  ? 'border-transparent bg-cerulean-strong text-white shadow-card'
+                  : 'border-border bg-surface text-fg hover:border-border-strong'
               }`}
-            />
-          </button>
+            >
+              {t('salah.nafl.prayed')}
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={duhaStatus === 'missed'}
+              disabled={disabled}
+              onClick={() => onChangeDuha(duhaStatus === 'missed' ? null : 'missed')}
+              className={`flex min-h-10 items-center justify-center rounded-pill border px-3 py-1.5 text-caption font-semibold transition-all duration-200 active:scale-[0.97] disabled:opacity-45 ${
+                duhaStatus === 'missed'
+                  ? 'border-transparent bg-terracotta-strong text-white shadow-card'
+                  : 'border-border bg-surface text-fg hover:border-border-strong'
+              }`}
+            >
+              {t('status.missed')}
+            </button>
+          </div>
         </div>
       </div>
     </AnimatedCard>

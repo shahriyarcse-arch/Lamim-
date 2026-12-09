@@ -76,7 +76,7 @@ export const PrayerRow = memo(function PrayerRow({
               <Icon className="size-4.5" aria-hidden />
             </span>
             <div className="flex items-baseline gap-2">
-              <span aria-hidden className="text-lead font-semibold text-fg">
+              <span aria-hidden className="text-body font-semibold text-fg sm:text-lead">
                 {t(`prayer.${prayer}`)}
               </span>
               {time ? (

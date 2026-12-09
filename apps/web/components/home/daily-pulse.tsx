@@ -26,17 +26,17 @@ export const DailyPulse = memo(function DailyPulse({
   const nf = useMemo(() => new Intl.NumberFormat(locale), [locale]);
 
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
+    <div className="grid grid-cols-3 gap-2 sm:gap-4">
       <StatTile
         href="/app/salah"
         label={t('home.pulse.salah')}
-        value={`${nf.format(prayed)} / ${nf.format(5)}`}
+        value={`${nf.format(prayed)}/${nf.format(5)}`}
         subtitle={t('salah.prayed')}
         delay={0.1}
         accentClass="bg-cerulean/10 text-cerulean-text"
         icon={
-          <ProgressRing progress={prayed / 5} size={28} stroke={3.5}>
-            <CheckCircle2 className="size-3.5 text-cerulean-text" aria-hidden />
+          <ProgressRing progress={prayed / 5} size={26} stroke={3}>
+            <CheckCircle2 className="size-3 text-cerulean-text" aria-hidden />
           </ProgressRing>
         }
       />
@@ -47,7 +47,7 @@ export const DailyPulse = memo(function DailyPulse({
         subtitle={t('home.pulse.tapToCount')}
         delay={0.14}
         accentClass="bg-iris/10 text-iris-text"
-        icon={<Heart className="size-4.5" aria-hidden />}
+        icon={<Heart className="size-4" aria-hidden />}
       />
       <StatTile
         href="/app/habits"
@@ -56,7 +56,7 @@ export const DailyPulse = memo(function DailyPulse({
         subtitle={t('home.pulse.active', { count: activeHabits })}
         delay={0.18}
         accentClass="bg-violet/10 text-violet-text"
-        icon={<ShieldCheck className="size-4.5" aria-hidden />}
+        icon={<ShieldCheck className="size-4" aria-hidden />}
       />
     </div>
   );

@@ -95,7 +95,10 @@ export function PrayerSettingsCard() {
       {schedule.today ? (
         <div className="grid gap-3 rounded-xl border border-border/70 bg-surface-subtle/40 p-4">
           <h3 className="text-caption font-semibold text-fg">{t('prayerSettings.preview')}</h3>
-          <dl className="grid grid-cols-5 gap-2 text-center" data-testid="prayer-preview">
+          <dl
+            className="grid grid-cols-2 gap-2 text-center sm:grid-cols-5"
+            data-testid="prayer-preview"
+          >
             {PRAYER_NAMES.map((p) => (
               <div key={p} className="grid gap-1 rounded-lg border border-border/50 bg-surface p-2">
                 <dt className="text-micro font-medium text-fg-muted">{t(`prayer.${p}`)}</dt>

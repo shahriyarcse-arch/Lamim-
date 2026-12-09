@@ -20,10 +20,10 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { motion, useReducedMotion } from 'motion/react';
 import { useCallback, useMemo, useState } from 'react';
 import { useApp } from '@/components/app/app-provider';
+import { PrayerTimeline } from '@/components/home/prayer-timeline';
 import { SalahHeatmap } from '@/components/salah/heatmap';
 import { LocationCard } from '@/components/salah/location-card';
-import { NaflCard } from '@/components/salah/nafl-card';
-import { NextPrayerCard } from '@/components/salah/next-prayer';
+import { NaflCard, type NaflStatus } from '@/components/salah/nafl-card';
 import { PrayerRow, type ExtraPrayerItem } from '@/components/salah/prayer-row';
 import { usePrayerSchedule } from '@/components/salah/use-prayer-schedule';
 
@@ -207,7 +207,12 @@ export default function SalahPage() {
         ) : null}
       </motion.header>
 
-      {scheduleInput ? <NextPrayerCard input={scheduleInput} timeFormat={timeFormat} /> : null}
+      <PrayerTimeline
+        log={dayLog}
+        schedule={selectedSchedule}
+        current={currentPrayer}
+        timeFormat={timeFormat}
+      />
       {!scheduleInput || schedule.approximate ? (
         <LocationCard approximate={schedule.approximate} />
       ) : null}
@@ -237,18 +242,32 @@ export default function SalahPage() {
       </div>
 
       <NaflCard
-        tahajjud={Boolean(details?.tahajjud)}
+        tahajjudStatus={
+          details?.tahajjud === true || details?.tahajjud === 'prayed'
+            ? 'prayed'
+            : details?.tahajjud === 'missed'
+              ? 'missed'
+              : null
+        }
         tahajjudRakat={details?.tahajjudRakat ?? 2}
-        duha={Boolean(sunnah.duha)}
+        duhaStatus={
+          sunnah.duha === true || sunnah.duha === 'prayed'
+            ? 'prayed'
+            : sunnah.duha === 'missed'
+              ? 'missed'
+              : null
+        }
         disabled={days === undefined}
-        onToggleTahajjud={(v) =>
+        onChangeTahajjud={(v: NaflStatus) =>
           patchDetails({
-            tahajjud: v,
-            ...(v && !details?.tahajjudRakat ? { tahajjudRakat: 2 } : {}),
+            tahajjud: v ?? false,
+            ...(v === 'prayed' && !details?.tahajjudRakat ? { tahajjudRakat: 2 } : {}),
           })
         }
-        onChangeTahajjudRakat={(r) => patchDetails({ tahajjud: true, tahajjudRakat: r })}
-        onToggleDuha={(v) => patchDetails({ sunnahKey: 'duha', sunnahValue: v })}
+        onChangeTahajjudRakat={(r) => patchDetails({ tahajjud: 'prayed', tahajjudRakat: r })}
+        onChangeDuha={(v: NaflStatus) =>
+          patchDetails({ sunnahKey: 'duha', sunnahValue: v ?? false })
+        }
       />
 
       <SalahHeatmap today={today} selected={selected} days={days} onSelect={setPicked} />

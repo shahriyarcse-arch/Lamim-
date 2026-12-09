@@ -131,19 +131,21 @@ export function StatTile({
     >
       <Link
         href={href}
-        className="group grid h-full gap-3 rounded-2xl border border-border bg-surface p-4 shadow-card transition-all duration-200 hover:border-cerulean/40 hover:shadow-raised sm:p-5"
+        className="group grid h-full gap-2 rounded-2xl border border-border bg-surface p-3 shadow-card transition-all duration-200 hover:border-cerulean/40 hover:shadow-raised sm:gap-3 sm:p-5"
       >
         <div className="flex items-center justify-between gap-2">
-          <span className={`grid size-9 place-items-center rounded-xl ${accentClass}`}>{icon}</span>
+          <span className={`grid size-8 place-items-center rounded-xl sm:size-9 ${accentClass}`}>
+            {icon}
+          </span>
           <ArrowUpRight
-            className="size-4 text-fg-subtle transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-fg"
+            className="hidden size-4 text-fg-subtle transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-fg sm:block"
             aria-hidden
           />
         </div>
         <div className="grid gap-0.5">
-          <p className="text-caption font-medium text-fg-muted">{label}</p>
-          <p className="text-h2 font-bold text-fg tabular-nums">{value}</p>
-          <p className="text-micro text-fg-subtle">{subtitle}</p>
+          <p className="truncate text-micro font-medium text-fg-muted sm:text-caption">{label}</p>
+          <p className="text-h3 font-bold text-fg tabular-nums sm:text-h2">{value}</p>
+          <p className="truncate text-micro text-fg-subtle">{subtitle}</p>
         </div>
       </Link>
     </motion.div>
