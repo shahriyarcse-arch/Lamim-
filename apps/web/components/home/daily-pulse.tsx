@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircle2, ShieldCheck, Sparkles } from 'lucide-react';
+import { CheckCircle2, Heart, ShieldCheck } from 'lucide-react';
 import { memo, useMemo } from 'react';
 import { useApp } from '@/components/app/app-provider';
 import { ProgressRing, StatTile } from '@/components/ui/animated-card';
@@ -47,7 +47,7 @@ export const DailyPulse = memo(function DailyPulse({
         subtitle={t('home.pulse.tapToCount')}
         delay={0.14}
         accentClass="bg-iris/10 text-iris-text"
-        icon={<Sparkles className="size-4.5" aria-hidden />}
+        icon={<Heart className="size-4.5" aria-hidden />}
       />
       <StatTile
         href="/app/habits"

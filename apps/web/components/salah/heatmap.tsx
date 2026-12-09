@@ -1,10 +1,9 @@
 'use client';
 
 import { scoreSalahDay, type DateStr, type SalahDayLog } from '@lamim/core';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { memo, useMemo, useState } from 'react';
-import { CelestialStar } from '@/components/app/icons';
 import { useApp } from '@/components/app/app-provider';
 import { AnimatedCard } from '@/components/ui/animated-card';
 
@@ -149,9 +148,10 @@ export const SalahHeatmap = memo(function SalahHeatmap({ today, selected, days, 
             >
               {fmt.day.format(dayNum)}
               {score.isPerfectOnTime ? (
-                <span className="absolute -top-1 -right-1">
-                  <CelestialStar size={14} />
-                </span>
+                <Star
+                  className="absolute -top-1 -right-1 size-3.5 fill-cerulean-strong text-cerulean-strong"
+                  aria-hidden
+                />
               ) : null}
             </motion.button>
           );

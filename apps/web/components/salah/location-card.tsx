@@ -1,7 +1,7 @@
 'use client';
 
+import { MapPin } from 'lucide-react';
 import { useState } from 'react';
-import { PinIcon } from '@/components/app/icons';
 import { useApp } from '@/components/app/app-provider';
 import { refreshLocation } from '@/lib/location';
 
@@ -18,7 +18,7 @@ export function LocationCard({ approximate }: { approximate: boolean }) {
   return (
     <section className="grid gap-2 rounded-lg border border-border bg-surface-subtle p-4">
       <h2 className="flex items-center gap-2 text-body font-semibold text-fg">
-        <PinIcon /> {t('salah.location.title')}
+        <MapPin className="size-4 text-cerulean-text" aria-hidden /> {t('salah.location.title')}
       </h2>
       <p className="text-caption text-fg-muted">
         {approximate ? t('salah.location.approx') : t('salah.location.body')}

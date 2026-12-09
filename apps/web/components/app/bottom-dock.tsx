@@ -1,6 +1,6 @@
 'use client';
 
-import { Home, MoonStar, ShieldCheck, Sparkles, User, Wallet } from 'lucide-react';
+import { Heart, Home, MoonStar, ShieldCheck, User, Wallet } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -17,7 +17,7 @@ interface DockItem {
 const ITEMS: readonly DockItem[] = [
   { href: '/app/home', label: 'nav.home', Icon: Home },
   { href: '/app/salah', label: 'nav.salah', Icon: MoonStar },
-  { href: '/app/dhikr', label: 'nav.dhikr', Icon: Sparkles },
+  { href: '/app/dhikr', label: 'nav.dhikr', Icon: Heart },
   { href: '/app/finance', label: 'nav.finance', Icon: Wallet },
   { href: '/app/habits', label: 'nav.habits', Icon: ShieldCheck },
   { href: '/app/profile', label: 'nav.profile', Icon: User },

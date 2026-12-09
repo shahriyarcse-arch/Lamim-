@@ -8,6 +8,7 @@ import {
   type SalahDayLog,
   type SalahStatus,
 } from '@lamim/core';
+import { Check } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { memo } from 'react';
@@ -86,18 +87,7 @@ export const PrayerTimeline = memo(function PrayerTimeline({
                     } ${isCurrent ? 'ring-2 ring-cerulean ring-offset-2 ring-offset-surface' : ''}`}
                   >
                     {status && status !== 'missed' ? (
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="white"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="m5 12 5 5 9-10" />
-                      </svg>
+                      <Check className="size-4 stroke-[3] text-white" aria-hidden />
                     ) : null}
                   </span>
                 </span>

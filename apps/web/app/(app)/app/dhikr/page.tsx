@@ -9,7 +9,7 @@ import {
   resetDhikr,
 } from '@lamim/db';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Minus, RotateCcw, Sparkles } from 'lucide-react';
+import { Heart, Minus, RotateCcw } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '@/components/app/app-provider';
@@ -134,7 +134,7 @@ export default function DhikrPage() {
       >
         <h1 className="text-h1 font-bold text-fg">{t('dhikr.title')}</h1>
         <span className="inline-flex items-center gap-1.5 rounded-pill border border-border bg-surface px-3.5 py-1.5 text-caption font-semibold text-fg-muted shadow-card">
-          <Sparkles className="size-3.5 text-iris-text" aria-hidden />
+          <Heart className="size-3.5 text-iris-text" aria-hidden />
           {t('dhikr.totalToday', { count: total })}
         </span>
       </motion.header>

@@ -1,10 +1,10 @@
 'use client';
 
 import { updateSettings } from '@lamim/db';
+import { Moon, Sun } from 'lucide-react';
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { useApp } from './app-provider';
 import { THEME_STORAGE_KEY } from '@/lib/theme-script';
-import { MoonIcon, SunIcon } from './icons';
 
 const darkQuery = () => window.matchMedia('(prefers-color-scheme: dark)');
 
@@ -59,7 +59,11 @@ export function ThemeToggle() {
       className="bg-celestial group grid size-10 place-items-center rounded-pill p-px transition-transform hover:scale-105 active:scale-95"
     >
       <span className="grid size-full place-items-center rounded-pill bg-surface text-fg transition-colors group-hover:bg-surface-subtle">
-        {resolved === 'dark' ? <SunIcon /> : <MoonIcon />}
+        {resolved === 'dark' ? (
+          <Sun className="size-4.5" aria-hidden />
+        ) : (
+          <Moon className="size-4.5" aria-hidden />
+        )}
       </span>
     </button>
   );

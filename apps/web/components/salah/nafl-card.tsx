@@ -1,6 +1,6 @@
 'use client';
 
-import { MoonStar, Sparkles, Sun } from 'lucide-react';
+import { Moon, MoonStar, Sun } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { memo, useMemo } from 'react';
 import { useApp } from '@/components/app/app-provider';
@@ -38,7 +38,7 @@ export const NaflCard = memo(function NaflCard({
     <AnimatedCard labelledBy="nafl-heading" delay={0.08} className="grid gap-4">
       <div className="flex items-center gap-2.5">
         <span className="grid size-8 place-items-center rounded-xl bg-violet/12 text-violet-text">
-          <Sparkles className="size-4" aria-hidden />
+          <Moon className="size-4" aria-hidden />
         </span>
         <h2 id="nafl-heading" className="text-lead font-semibold text-fg">
           {t('salah.nafl.title')}
