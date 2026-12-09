@@ -1,11 +1,12 @@
 'use client';
 
 import { addDays, scoreSalahDay, type DateStr, type SalahDayLog } from '@lamim/core';
+import { motion, useReducedMotion } from 'motion/react';
 import { memo, useMemo } from 'react';
 import { CelestialStar } from '@/components/app/icons';
 import { useApp } from '@/components/app/app-provider';
 
-const DAYS = 21;
+const DAYS = 30;
 
 /** Intensity by daily prayed count (0–5). Text colors verified ≥4.5:1 on each fill in both themes. */
 function cellClass(prayed: number, logged: number): string {
@@ -27,6 +28,7 @@ const utcNoon = (d: DateStr) => Date.parse(`${d}T12:00:00Z`);
 
 export const SalahHeatmap = memo(function SalahHeatmap({ today, selected, days, onSelect }: Props) {
   const { t, locale } = useApp();
+  const reduce = useReducedMotion();
   const fmt = useMemo(
     () => ({
       day: new Intl.DateTimeFormat(locale, { day: 'numeric', timeZone: 'UTC' }),
@@ -75,13 +77,14 @@ export const SalahHeatmap = memo(function SalahHeatmap({ today, selected, days, 
                 });
           const isSelected = date === selected;
           return (
-            <button
+            <motion.button
               key={date}
               type="button"
               onClick={() => onSelect(date)}
               aria-label={label}
               aria-pressed={isSelected}
-              className={`relative grid aspect-square place-items-center rounded-md text-caption font-semibold tabular-nums transition-transform hover:scale-105 active:scale-95 ${cellClass(
+              {...(reduce ? {} : { whileHover: { scale: 1.06 }, whileTap: { scale: 0.94 } })}
+              className={`relative grid aspect-square place-items-center rounded-lg text-caption font-semibold tabular-nums transition-colors ${cellClass(
                 score.prayed,
                 score.logged,
               )} ${isSelected ? 'outline-2 outline-offset-2 outline-focus' : ''} ${date === today ? 'ring-1 ring-fg-subtle ring-inset' : ''}`}
@@ -92,7 +95,7 @@ export const SalahHeatmap = memo(function SalahHeatmap({ today, selected, days, 
                   <CelestialStar size={14} />
                 </span>
               ) : null}
-            </button>
+            </motion.button>
           );
         })}
       </div>

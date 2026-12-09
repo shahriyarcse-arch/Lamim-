@@ -49,7 +49,6 @@ const withSerwist = withSerwistInit({
       '/app/dhikr',
       '/app/finance',
       '/app/habits',
-      '/app/more',
       '/app/profile',
       '/app/~offline',
     ].map((url) => ({
@@ -68,7 +67,10 @@ const nextConfig: NextConfig = {
   transpilePackages: ['@lamim/core', '@lamim/db', '@lamim/sync-protocol'],
   // '/app' (no slash) is outside the worker scope '/app/', so every in-app route lives below it.
   async redirects() {
-    return [{ source: '/app', destination: '/app/home', permanent: false }];
+    return [
+      { source: '/app', destination: '/app/home', permanent: false },
+      { source: '/app/more', destination: '/app/home', permanent: false },
+    ];
   },
   async headers() {
     return [

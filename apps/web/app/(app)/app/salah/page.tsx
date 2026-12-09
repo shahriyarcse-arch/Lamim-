@@ -11,15 +11,23 @@ import {
   type SalahDayLog,
   type SalahStatus,
 } from '@lamim/core';
-import { getSalahRange, setSalahStatus } from '@lamim/db';
+import {
+  getSalahDayDetails,
+  getSalahRange,
+  setSalahStatus,
+  updateSalahDayDetails,
+  type SalahDayDetailsPatch,
+} from '@lamim/db';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { motion, useReducedMotion } from 'motion/react';
 import { useCallback, useMemo, useState } from 'react';
 import { useApp } from '@/components/app/app-provider';
 import { DaySummary } from '@/components/salah/day-summary';
 import { SalahHeatmap } from '@/components/salah/heatmap';
 import { LocationCard } from '@/components/salah/location-card';
+import { NaflCard } from '@/components/salah/nafl-card';
 import { NextPrayerCard } from '@/components/salah/next-prayer';
-import { PrayerRow } from '@/components/salah/prayer-row';
+import { PrayerRow, type ExtraPrayerItem } from '@/components/salah/prayer-row';
 import { usePrayerSchedule } from '@/components/salah/use-prayer-schedule';
 
 const STREAK_LOOKBACK_DAYS = 365;
@@ -28,6 +36,7 @@ const EMPTY_DAY: SalahDayLog = {};
 
 export default function SalahPage() {
   const { db, profileId, settings, t, locale } = useApp();
+  const reduce = useReducedMotion();
   const schedule = usePrayerSchedule();
   const { clock, input: scheduleInput } = schedule;
   const today = clock.wakingDate;
@@ -40,12 +49,17 @@ export default function SalahPage() {
     () => getSalahRange(db, profileId, addDays(today, -STREAK_LOOKBACK_DAYS), today),
     [db, profileId, today],
   );
+  const details = useLiveQuery(
+    () => getSalahDayDetails(db, profileId, selected),
+    [db, profileId, selected],
+  );
 
   const selectedSchedule = useMemo(
     () => (scheduleInput ? getPrayerTimes({ ...scheduleInput, date: selected }) : null),
     [scheduleInput, selected],
   );
   const currentPrayer = selected === today ? schedule.current : null;
+  const isFriday = useMemo(() => new Date(utcNoon(selected)).getUTCDay() === 5, [selected]);
 
   const timeFormat = useMemo(
     () => new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }),
@@ -59,7 +73,6 @@ export default function SalahPage() {
         month: 'long',
         timeZone: 'UTC',
       }),
-      // ICU islamic-civil == the tabular algorithm in @lamim/core (verified daily 1990–2060).
       hijri: new Intl.DateTimeFormat(`${locale}-u-ca-islamic-civil`, {
         day: 'numeric',
         month: 'long',
@@ -90,9 +103,98 @@ export default function SalahPage() {
     [db, profileId, selected],
   );
 
+  const patchDetails = useCallback(
+    (patch: SalahDayDetailsPatch) => {
+      setSaveError(false);
+      updateSalahDayDetails(db, { profileId, date: selected, patch }).catch((error: unknown) => {
+        console.error(JSON.stringify({ event: 'salah.details.failed', message: String(error) }));
+        setSaveError(true);
+      });
+    },
+    [db, profileId, selected],
+  );
+
+  const sunnah = details?.sunnah ?? {};
+  const extrasFor = (prayer: PrayerName): ExtraPrayerItem[] => {
+    switch (prayer) {
+      case 'fajr':
+        return [
+          {
+            key: 'fajr_before',
+            labelKey: 'salah.sunnah.fajrBefore',
+            checked: Boolean(sunnah.fajr_before),
+            onToggle: (v) => patchDetails({ sunnahKey: 'fajr_before', sunnahValue: v }),
+          },
+        ];
+      case 'dhuhr':
+        return [
+          {
+            key: 'dhuhr_before',
+            labelKey: 'salah.sunnah.dhuhrBefore',
+            checked: Boolean(sunnah.dhuhr_before),
+            onToggle: (v) => patchDetails({ sunnahKey: 'dhuhr_before', sunnahValue: v }),
+          },
+          {
+            key: 'dhuhr_after',
+            labelKey: 'salah.sunnah.dhuhrAfter',
+            checked: Boolean(sunnah.dhuhr_after),
+            onToggle: (v) => patchDetails({ sunnahKey: 'dhuhr_after', sunnahValue: v }),
+          },
+          ...(isFriday
+            ? [
+                {
+                  key: 'jummah',
+                  labelKey: 'salah.sunnah.jummah' as const,
+                  checked: Boolean(details?.jummah),
+                  onToggle: (v: boolean) => patchDetails({ jummah: v }),
+                },
+              ]
+            : []),
+        ];
+      case 'asr':
+        return [
+          {
+            key: 'asr_before',
+            labelKey: 'salah.sunnah.asrBefore',
+            checked: Boolean(sunnah.asr_before),
+            onToggle: (v) => patchDetails({ sunnahKey: 'asr_before', sunnahValue: v }),
+          },
+        ];
+      case 'maghrib':
+        return [
+          {
+            key: 'maghrib_after',
+            labelKey: 'salah.sunnah.maghribAfter',
+            checked: Boolean(sunnah.maghrib_after),
+            onToggle: (v) => patchDetails({ sunnahKey: 'maghrib_after', sunnahValue: v }),
+          },
+        ];
+      case 'isha':
+        return [
+          {
+            key: 'isha_after',
+            labelKey: 'salah.sunnah.ishaAfter',
+            checked: Boolean(sunnah.isha_after),
+            onToggle: (v) => patchDetails({ sunnahKey: 'isha_after', sunnahValue: v }),
+          },
+          {
+            key: 'witr',
+            labelKey: 'salah.sunnah.witr',
+            checked: Boolean(details?.witr),
+            onToggle: (v) => patchDetails({ witr: v }),
+          },
+        ];
+    }
+  };
+
   return (
     <div className="grid gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-2">
+      <motion.header
+        initial={reduce ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25 }}
+        className="flex flex-wrap items-end justify-between gap-2"
+      >
         <div className="grid gap-1">
           <h1 className="text-h1 font-bold text-fg">{t('salah.title')}</h1>
           <p className="text-body text-fg-muted">
@@ -111,7 +213,7 @@ export default function SalahPage() {
             {t('salah.backToToday')}
           </button>
         ) : null}
-      </header>
+      </motion.header>
 
       {scheduleInput ? <NextPrayerCard input={scheduleInput} timeFormat={timeFormat} /> : null}
       {!scheduleInput || schedule.approximate ? (
@@ -136,10 +238,26 @@ export default function SalahPage() {
             time={selectedSchedule ? timeFormat.format(selectedSchedule[p]) : null}
             isCurrent={currentPrayer === p}
             disabled={days === undefined}
+            extras={extrasFor(p)}
             onChange={onChange}
           />
         ))}
       </div>
+
+      <NaflCard
+        tahajjud={Boolean(details?.tahajjud)}
+        tahajjudRakat={details?.tahajjudRakat ?? 2}
+        duha={Boolean(sunnah.duha)}
+        disabled={days === undefined}
+        onToggleTahajjud={(v) =>
+          patchDetails({
+            tahajjud: v,
+            ...(v && !details?.tahajjudRakat ? { tahajjudRakat: 2 } : {}),
+          })
+        }
+        onChangeTahajjudRakat={(r) => patchDetails({ tahajjud: true, tahajjudRakat: r })}
+        onToggleDuha={(v) => patchDetails({ sunnahKey: 'duha', sunnahValue: v })}
+      />
 
       <DaySummary score={score} streaks={streaks} />
       <SalahHeatmap today={today} selected={selected} days={days} onSelect={setPicked} />

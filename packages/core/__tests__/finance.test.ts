@@ -2,12 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   cashSign,
   convertMinor,
-  netZakatableMinor,
   progressPercent,
   summarizeLedger,
   type LedgerEntry,
 } from '../src/finance';
-import { MoneyError, zakatDueMinor } from '../src/money';
+import { MoneyError } from '../src/money';
 
 const RATE = 121_530_000; // 1 USD = 121.53 BDT
 const e = (
@@ -127,21 +126,5 @@ describe('progressPercent', () => {
     [0, 0, 0],
   ])('%i / %i → %i%%', (part, whole, pct) => {
     expect(progressPercent(part, whole)).toBe(pct);
-  });
-});
-
-describe('zakat net assets', () => {
-  it('assets minus liabilities, then 2.5% above nisab', () => {
-    const net = netZakatableMinor({
-      cashMinor: 500_000_00,
-      goldMinor: 300_000_00,
-      silverMinor: 20_000_00,
-      businessMinor: 0,
-      stocksMinor: 80_000_00,
-      liabilitiesMinor: 100_000_00,
-    });
-    expect(net).toBe(800_000_00);
-    expect(zakatDueMinor(net, 70_000_00)).toBe(20_000_00);
-    expect(zakatDueMinor(net, 900_000_00)).toBe(0);
   });
 });

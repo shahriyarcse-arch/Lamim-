@@ -7,10 +7,8 @@ import {
   FinanceError,
   getFxRate,
   getMonthlyBudget,
-  getZakatProfile,
   listTransactions,
   listVaults,
-  saveZakatProfile,
   setFxRate,
   setMonthlyBudget,
   withdrawFromVault,
@@ -324,7 +322,7 @@ describe('vaults', () => {
   });
 });
 
-describe('exchange rate, budget and zakat', () => {
+describe('exchange rate and budget', () => {
   it('stores a bounded manual rate', async () => {
     const { db } = freshEnv();
     expect(await getFxRate(db)).toBeNull();
@@ -345,30 +343,6 @@ describe('exchange rate, budget and zakat', () => {
     expect(await getMonthlyBudget(db, 'other')).toBeNull();
     await expect(setMonthlyBudget(db, P, { amountMinor: 0, currency: 'BDT' })).rejects.toThrow(
       FinanceError,
-    );
-  });
-
-  it('zakat profile upserts and validates', async () => {
-    const { db } = freshEnv();
-    const fields = {
-      currency: 'BDT' as const,
-      nisabMinor: 70_000_00,
-      cashMinor: 1,
-      goldMinor: 2,
-      silverMinor: 3,
-      businessMinor: 4,
-      stocksMinor: 5,
-      liabilitiesMinor: 6,
-    };
-    await saveZakatProfile(db, P, fields);
-    await saveZakatProfile(db, P, { ...fields, cashMinor: 100 });
-    expect(await getZakatProfile(db, P)).toMatchObject({ cashMinor: 100, liabilitiesMinor: 6 });
-    expect(await db.zakatProfiles.count()).toBe(1);
-    await expect(saveZakatProfile(db, P, { ...fields, goldMinor: -1 })).rejects.toThrow(
-      /goldMinor/,
-    );
-    await expect(saveZakatProfile(db, P, { ...fields, cashMinor: 0.5 })).rejects.toThrow(
-      /cashMinor/,
     );
   });
 });

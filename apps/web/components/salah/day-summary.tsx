@@ -1,82 +1,66 @@
 'use client';
 
 import { TOTAL_DAILY_PRAYERS, type SalahDayScore, type SalahStreaks } from '@lamim/core';
-import { CelestialStar } from '@/components/app/icons';
+import { Award, Flame } from 'lucide-react';
 import { useApp } from '@/components/app/app-provider';
+import { AnimatedCard, ProgressRing } from '@/components/ui/animated-card';
 
 export function DaySummary({ score, streaks }: { score: SalahDayScore; streaks: SalahStreaks }) {
   const { t, locale } = useApp();
   const nf = new Intl.NumberFormat(locale);
-  const pct = Math.round((score.prayed / TOTAL_DAILY_PRAYERS) * 100);
 
   return (
     <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-      <div className="grid gap-2 rounded-lg border border-border bg-surface p-4 shadow-card">
-        <p className="text-caption text-fg-muted">{t('home.timeline.title')}</p>
-        <p className="text-h2 font-bold text-fg tabular-nums">
-          {nf.format(score.prayed)}
-          <span className="text-body font-medium text-fg-muted">
-            {' '}
-            / {nf.format(TOTAL_DAILY_PRAYERS)}
-          </span>
-        </p>
-        <div
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={TOTAL_DAILY_PRAYERS}
-          aria-valuenow={score.prayed}
-          aria-label={t('salah.prayed')}
-          className="h-2 overflow-hidden rounded-pill bg-surface-subtle"
-        >
-          <div
-            className="bg-celestial h-full rounded-pill transition-[width] duration-300"
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-        <p className="flex flex-wrap items-center gap-2 text-caption text-fg-muted">
-          {nf.format(score.prayed)} / {nf.format(TOTAL_DAILY_PRAYERS)} {t('salah.prayed')}
-          {score.isPerfectOnTime ? (
-            <span className="inline-flex items-center gap-1 font-semibold text-fg">
-              <CelestialStar /> {t('salah.perfectOnTime')}
+      <AnimatedCard className="flex items-center justify-between gap-4 p-4 sm:p-5">
+        <div className="grid gap-1">
+          <p className="text-caption font-medium text-fg-muted">{t('home.timeline.title')}</p>
+          <p className="text-h2 font-bold text-fg tabular-nums">
+            {nf.format(score.prayed)}
+            <span className="text-body font-medium text-fg-muted">
+              {' '}
+              / {nf.format(TOTAL_DAILY_PRAYERS)}
             </span>
-          ) : score.isPerfect ? (
-            <span className="font-semibold text-fg">· {t('salah.perfect')}</span>
-          ) : null}
-        </p>
-      </div>
-      <Streak
-        label={t('salah.streak.perfect')}
-        value={streaks.perfect}
-        unit={t('salah.days')}
-        nf={nf}
-      />
-      <Streak
-        label={t('salah.streak.consistency')}
-        value={streaks.consistency}
-        unit={t('salah.days')}
-        nf={nf}
-      />
-    </section>
-  );
-}
+          </p>
+          <p className="text-micro font-medium text-fg-muted">
+            {score.isPerfectOnTime
+              ? t('salah.perfectOnTime')
+              : score.isPerfect
+                ? t('salah.perfect')
+                : t('salah.prayed')}
+          </p>
+        </div>
+        <ProgressRing progress={score.prayed / TOTAL_DAILY_PRAYERS} size={56} stroke={5.5}>
+          <span className="text-micro font-bold text-fg tabular-nums">
+            {nf.format(Math.round((score.prayed / TOTAL_DAILY_PRAYERS) * 100))}%
+          </span>
+        </ProgressRing>
+      </AnimatedCard>
 
-function Streak({
-  label,
-  value,
-  unit,
-  nf,
-}: {
-  label: string;
-  value: number;
-  unit: string;
-  nf: Intl.NumberFormat;
-}) {
-  return (
-    <div className="grid content-start gap-2 rounded-lg border border-border bg-surface p-4 shadow-card">
-      <p className="text-caption text-fg-muted">{label}</p>
-      <p className="text-h2 font-bold text-fg tabular-nums">
-        {nf.format(value)} <span className="text-body font-medium text-fg-muted">{unit}</span>
-      </p>
-    </div>
+      <AnimatedCard delay={0.04} className="flex items-center justify-between gap-4 p-4 sm:p-5">
+        <div className="grid gap-1">
+          <p className="text-caption font-medium text-fg-muted">{t('salah.streak.perfect')}</p>
+          <p className="text-h2 font-bold text-fg tabular-nums">
+            {nf.format(streaks.perfect)}{' '}
+            <span className="text-body font-medium text-fg-muted">{t('salah.days')}</span>
+          </p>
+        </div>
+        <span className="grid size-11 place-items-center rounded-xl bg-cerulean/10 text-cerulean-text">
+          <Award className="size-5" aria-hidden />
+        </span>
+      </AnimatedCard>
+
+      <AnimatedCard delay={0.08} className="flex items-center justify-between gap-4 p-4 sm:p-5">
+        <div className="grid gap-1">
+          <p className="text-caption font-medium text-fg-muted">{t('salah.streak.consistency')}</p>
+          <p className="text-h2 font-bold text-fg tabular-nums">
+            {nf.format(streaks.consistency)}{' '}
+            <span className="text-body font-medium text-fg-muted">{t('salah.days')}</span>
+          </p>
+        </div>
+        <span className="grid size-11 place-items-center rounded-xl bg-violet/10 text-violet-text">
+          <Flame className="size-5" aria-hidden />
+        </span>
+      </AnimatedCard>
+    </section>
   );
 }

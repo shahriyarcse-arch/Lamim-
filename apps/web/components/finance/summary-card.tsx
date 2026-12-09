@@ -2,6 +2,8 @@
 
 import { convertMinor, progressPercent } from '@lamim/core';
 import { setMonthlyBudget } from '@lamim/db';
+import { Wallet } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
 import { useApp } from '@/components/app/app-provider';
 import { categoryName } from '@/lib/finance-categories';
@@ -10,6 +12,7 @@ import { financeErrorMessage, useMoney, type FinanceData } from './use-finance';
 
 export function SummaryCard({ data }: { data: FinanceData }) {
   const { db, profileId, t } = useApp();
+  const reduce = useReducedMotion();
   const money = useMoney();
   const { summary, currency, budget, fx } = data;
   const [editing, setEditing] = useState(false);
@@ -37,27 +40,38 @@ export function SummaryCard({ data }: { data: FinanceData }) {
   };
 
   return (
-    <section aria-labelledby="balance-heading" className="bg-dawn rounded-xl p-px shadow-raised">
-      <div className="grid gap-6 rounded-xl bg-surface p-4 sm:p-6">
-        <div className="grid gap-1">
-          <h2
-            id="balance-heading"
-            className="text-caption font-semibold tracking-wide text-fg-muted uppercase"
-          >
-            {t('finance.balance')}
-          </h2>
-          <p
-            data-testid="balance"
-            className={`text-h1 font-bold tabular-nums ${summary.balanceMinor < 0 ? 'text-terracotta-text' : 'text-fg'}`}
-          >
-            {money(summary.balanceMinor, currency)}
-          </p>
-          {summary.balanceMinor < 0 ? (
-            <p className="text-caption text-fg-muted">{t('finance.balanceNegative')}</p>
-          ) : null}
-          {summary.needsRate ? (
-            <p className="text-caption text-terracotta-text">{t('finance.err.rate_required')}</p>
-          ) : null}
+    <motion.section
+      aria-labelledby="balance-heading"
+      initial={reduce ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+      className="bg-dawn rounded-2xl p-px shadow-raised"
+    >
+      <div className="grid gap-6 rounded-2xl bg-surface p-5 sm:p-6">
+        <div className="flex items-start justify-between gap-4">
+          <div className="grid gap-1">
+            <h2
+              id="balance-heading"
+              className="text-caption font-semibold tracking-wide text-fg-muted uppercase"
+            >
+              {t('finance.balance')}
+            </h2>
+            <p
+              data-testid="balance"
+              className={`text-h1 font-bold tabular-nums ${summary.balanceMinor < 0 ? 'text-terracotta-text' : 'text-fg'}`}
+            >
+              {money(summary.balanceMinor, currency)}
+            </p>
+            {summary.balanceMinor < 0 ? (
+              <p className="text-caption text-fg-muted">{t('finance.balanceNegative')}</p>
+            ) : null}
+            {summary.needsRate ? (
+              <p className="text-caption text-terracotta-text">{t('finance.err.rate_required')}</p>
+            ) : null}
+          </div>
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-violet/10 text-violet-text">
+            <Wallet className="size-5" aria-hidden />
+          </span>
         </div>
 
         <div className="grid gap-2">
@@ -165,6 +179,6 @@ export function SummaryCard({ data }: { data: FinanceData }) {
           </div>
         ) : null}
       </div>
-    </section>
+    </motion.section>
   );
 }

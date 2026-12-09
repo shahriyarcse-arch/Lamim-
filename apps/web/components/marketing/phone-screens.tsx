@@ -118,7 +118,7 @@ function AppHeader() {
   );
 }
 
-const DOCK: { id: ScreenId | 'more'; d: string }[] = [
+const DOCK: { id: ScreenId | 'profile'; d: string }[] = [
   { id: 'home', d: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z' },
   { id: 'salah', d: 'M12 3 4 9v12h16V9Zm-3 18v-6a3 3 0 0 1 6 0v6' },
   {
@@ -126,10 +126,11 @@ const DOCK: { id: ScreenId | 'more'; d: string }[] = [
     d: 'M12 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm-7 8a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm14 0a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
   },
   { id: 'finance', d: 'M3 6h18v12H3Zm0 4h18M7 15h3' },
-  { id: 'more', d: 'M4 4h6v6H4Zm10 0h6v6h-6ZM4 14h6v6H4Zm10 0h6v6h-6Z' },
+  { id: 'habits', d: 'M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4Z' },
+  { id: 'profile', d: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0' },
 ];
 
-function Dock({ active, c }: { active: ScreenId | 'more'; c: Ctx }) {
+function Dock({ active, c }: { active: ScreenId | 'profile'; c: Ctx }) {
   return (
     <div className="absolute inset-x-[0.75em] bottom-[0.9em] flex justify-between rounded-[1.4em] border border-border bg-surface/90 px-[0.6em] py-[0.5em] backdrop-blur">
       {DOCK.map((item) => {
@@ -534,7 +535,7 @@ export function HabitsScreen({ lang }: { lang: Lang }) {
           </span>
         </Card>
       </div>
-      <Dock active="more" c={c} />
+      <Dock active="habits" c={c} />
     </>
   );
 }

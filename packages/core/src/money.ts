@@ -161,7 +161,7 @@ export function sumMinor(values: Iterable<Minor>): Minor {
   return toSafeNumber(total, 'sum');
 }
 
-/** `basisPoints` / 10 000 of an amount, half-to-even (Zakat 2.5% = 250 bp). */
+/** `basisPoints` / 10 000 of an amount, half-to-even. */
 export function percentOfMinor(amountMinor: Minor, basisPoints: number): Minor {
   assertMinor(amountMinor);
   if (!Number.isSafeInteger(basisPoints)) throw new MoneyError(`basisPoints must be an integer`);
@@ -169,15 +169,6 @@ export function percentOfMinor(amountMinor: Minor, basisPoints: number): Minor {
     divRoundHalfEven(BigInt(amountMinor) * BigInt(basisPoints), 10_000n),
     'percentage',
   );
-}
-
-export const ZAKAT_RATE_BP = 250;
-
-/** Zakat due (2.5%) when wealth meets nisab; otherwise 0. */
-export function zakatDueMinor(netWealthMinor: Minor, nisabMinor: Minor): Minor {
-  assertMinor(nisabMinor, 'nisab');
-  if (netWealthMinor < nisabMinor || netWealthMinor <= 0) return 0;
-  return percentOfMinor(netWealthMinor, ZAKAT_RATE_BP);
 }
 
 /** Exact decimal string, e.g. 123456 → "1234.56", -5 → "-0.05". */

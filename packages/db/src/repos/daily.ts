@@ -73,6 +73,14 @@ export function incrementDhikr(db: LamimDB, input: DhikrChange & { by?: number }
   return changeDhikr(db, input, (c) => c + by);
 }
 
+/** Decrements a dhikr preset count, clamped at zero. */
+export function decrementDhikr(db: LamimDB, input: DhikrChange & { by?: number }): Promise<number> {
+  const by = input.by ?? 1;
+  if (!Number.isInteger(by) || by < 1 || by > 1000)
+    throw new DailyRepoError(`Invalid decrement: ${by}`);
+  return changeDhikr(db, input, (c) => Math.max(0, c - by));
+}
+
 export function resetDhikr(db: LamimDB, input: DhikrChange): Promise<number> {
   return changeDhikr(db, input, () => 0);
 }
@@ -152,4 +160,59 @@ export async function getSalahDayDetails(
 ): Promise<SalahDay | undefined> {
   const row = await db.salahDays.where('[profileId+date]').equals([profileId, date]).first();
   return row && row.deletedAt === null ? row : undefined;
+}
+
+export interface SalahDayDetailsPatch {
+  jummah?: boolean;
+  tahajjud?: boolean;
+  tahajjudRakat?: number;
+  witr?: boolean | number;
+  sunnahKey?: string;
+  sunnahValue?: boolean;
+}
+
+/** Updates Sunnah, Witr, Jummah, or Tahajjud flags for a waking day and queues sync. */
+export async function updateSalahDayDetails(
+  db: LamimDB,
+  input: { profileId: string; date: DateStr; patch: SalahDayDetailsPatch; now?: number },
+): Promise<void> {
+  const { profileId, date, patch } = input;
+  assertDay(profileId, date);
+  const now = input.now ?? Date.now();
+  await db.transaction('rw', db.salahDays, db.syncQueue, async () => {
+    const existing = await db.salahDays.where('[profileId+date]').equals([profileId, date]).first();
+    const sunnah = { ...(existing?.sunnah ?? {}) };
+    if (patch.sunnahKey !== undefined) {
+      if (patch.sunnahValue) sunnah[patch.sunnahKey] = true;
+      else delete sunnah[patch.sunnahKey];
+    }
+    if (existing) {
+      await db.salahDays.update(existing.id, {
+        ...(patch.jummah !== undefined ? { jummah: patch.jummah } : {}),
+        ...(patch.tahajjud !== undefined ? { tahajjud: patch.tahajjud } : {}),
+        ...(patch.tahajjudRakat !== undefined ? { tahajjudRakat: patch.tahajjudRakat } : {}),
+        ...(patch.witr !== undefined ? { witr: patch.witr } : {}),
+        ...(patch.sunnahKey !== undefined ? { sunnah } : {}),
+        updatedAt: nextUpdatedAt(existing.updatedAt, now),
+        deletedAt: null,
+      });
+      await enqueueSync(db, 'salahDays', existing.id, 'put', now);
+      return;
+    }
+    const created: SalahDay = {
+      id: uuidv7(now),
+      profileId,
+      date,
+      jummah: patch.jummah ?? false,
+      tahajjud: patch.tahajjud ?? false,
+      tahajjudRakat: patch.tahajjudRakat ?? 0,
+      witr: patch.witr ?? false,
+      sunnah,
+      notes: {},
+      updatedAt: now,
+      deletedAt: null,
+    };
+    await db.salahDays.add(created);
+    await enqueueSync(db, 'salahDays', created.id, 'put', now);
+  });
 }

@@ -13,7 +13,6 @@ import {
   resolveBaseMinor,
   sumMinor,
   toBaseMinor,
-  zakatDueMinor,
 } from '../src/money';
 
 describe('parseMinor (exact decimal text → integer)', () => {
@@ -164,18 +163,11 @@ describe('sumMinor', () => {
   });
 });
 
-describe('percentOfMinor / zakat', () => {
+describe('percentOfMinor', () => {
   it('2.5% with half-even rounding', () => {
     expect(percentOfMinor(100_00, 250)).toBe(250);
     expect(percentOfMinor(1_00, 250)).toBe(2); // 2.5 → 2
     expect(percentOfMinor(3_00, 250)).toBe(8); // 7.5 → 8
-  });
-
-  it('zakat is due only at or above nisab', () => {
-    expect(zakatDueMinor(599_99, 600_00)).toBe(0);
-    expect(zakatDueMinor(600_00, 600_00)).toBe(15_00);
-    expect(zakatDueMinor(-10_00, 0)).toBe(0);
-    expect(zakatDueMinor(1_000_000_00, 600_00)).toBe(25_000_00);
   });
 
   it('rejects fractional basis points', () => {

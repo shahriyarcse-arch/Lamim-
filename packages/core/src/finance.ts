@@ -101,27 +101,3 @@ export function progressPercent(partMinor: Minor, wholeMinor: Minor): number {
   if (wholeMinor <= 0) return partMinor > 0 ? 100 : 0;
   return Math.min(100, Math.max(0, Math.floor((partMinor * 100) / wholeMinor)));
 }
-
-export interface ZakatAssets {
-  cashMinor: Minor;
-  goldMinor: Minor;
-  silverMinor: Minor;
-  businessMinor: Minor;
-  stocksMinor: Minor;
-  liabilitiesMinor: Minor;
-}
-
-export function netZakatableMinor(a: ZakatAssets): Minor {
-  return sumMinor([
-    a.cashMinor,
-    a.goldMinor,
-    a.silverMinor,
-    a.businessMinor,
-    a.stocksMinor,
-    -a.liabilitiesMinor,
-  ]);
-}
-
-/** Nisab thresholds by metal weight (grams). */
-export const NISAB_GOLD_GRAMS = 85;
-export const NISAB_SILVER_GRAMS = 595;

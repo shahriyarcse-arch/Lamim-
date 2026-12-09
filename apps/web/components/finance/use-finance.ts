@@ -12,14 +12,12 @@ import {
   FinanceError,
   getFxRate,
   getMonthlyBudget,
-  getZakatProfile,
   listTransactions,
   listVaults,
   type FxRate,
   type MonthlyBudget,
   type Transaction,
   type Vault,
-  type ZakatProfile,
 } from '@lamim/db';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback, useMemo } from 'react';
@@ -32,7 +30,6 @@ export interface FinanceData {
   vaults: Vault[];
   fx: FxRate | null;
   budget: MonthlyBudget | null;
-  zakat: ZakatProfile | undefined;
   summary: LedgerSummary;
   month: string;
 }
@@ -42,14 +39,13 @@ export function useFinance(month: string): FinanceData | undefined {
   const { db, profileId, settings } = useApp();
   const currency = settings.currency;
   const data = useLiveQuery(async () => {
-    const [transactions, vaults, fx, budget, zakat] = await Promise.all([
+    const [transactions, vaults, fx, budget] = await Promise.all([
       listTransactions(db, profileId),
       listVaults(db, profileId),
       getFxRate(db),
       getMonthlyBudget(db, profileId),
-      getZakatProfile(db, profileId),
     ]);
-    return { transactions, vaults, fx, budget, zakat };
+    return { transactions, vaults, fx, budget };
   }, [db, profileId]);
 
   return useMemo(() => {

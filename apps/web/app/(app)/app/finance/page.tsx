@@ -2,6 +2,7 @@
 
 import { CURRENCIES, type Currency } from '@lamim/core';
 import { updateSettings } from '@lamim/db';
+import { motion, useReducedMotion } from 'motion/react';
 import { useApp } from '@/components/app/app-provider';
 import { EntryForm } from '@/components/finance/entry-form';
 import { EntryList } from '@/components/finance/entry-list';
@@ -9,11 +10,11 @@ import { FxCard } from '@/components/finance/fx-card';
 import { SummaryCard } from '@/components/finance/summary-card';
 import { useFinance } from '@/components/finance/use-finance';
 import { Vaults } from '@/components/finance/vaults';
-import { ZakatCard } from '@/components/finance/zakat-card';
 import { useMinuteClock } from '@/components/salah/use-clock';
 
 export default function FinancePage() {
   const { db, profileId, settings, t } = useApp();
+  const reduce = useReducedMotion();
   const { wakingDate: today } = useMinuteClock();
   const data = useFinance(today.slice(0, 7));
 
@@ -25,7 +26,12 @@ export default function FinancePage() {
 
   return (
     <div className="grid gap-6">
-      <header className="flex flex-wrap items-center justify-between gap-4">
+      <motion.header
+        initial={reduce ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25 }}
+        className="flex flex-wrap items-center justify-between gap-4"
+      >
         <h1 className="text-h1 font-bold text-fg">{t('finance.title')}</h1>
         <div
           role="radiogroup"
@@ -49,7 +55,7 @@ export default function FinancePage() {
             </button>
           ))}
         </div>
-      </header>
+      </motion.header>
 
       {!data ? (
         <div aria-busy className="min-h-64 animate-pulse rounded-xl bg-surface-subtle" />
@@ -61,7 +67,6 @@ export default function FinancePage() {
             <EntryList data={data} />
           </div>
           <Vaults data={data} today={today} />
-          <ZakatCard data={data} />
           {data.currency === 'BDT' || data.summary.needsRate || data.fx ? (
             <FxCard data={data} />
           ) : null}

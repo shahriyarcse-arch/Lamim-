@@ -1,9 +1,17 @@
 'use client';
 
 import { dhikrMilestone } from '@lamim/core';
-import { getCustomDhikrPresets, getDhikrCounts, incrementDhikr, resetDhikr } from '@lamim/db';
-import { useLiveQuery } from 'dexie-react-hooks';
+import {
+  decrementDhikr,
+  getCustomDhikrPresets,
+  getDhikrCounts,
+  incrementDhikr,
+  resetDhikr,
+} from '@lamim/db';
+import { Minus, RotateCcw } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useApp } from '@/components/app/app-provider';
 import { ProgressRing } from '@/components/dhikr/progress-ring';
 import { useMinuteClock } from '@/components/salah/use-clock';
@@ -24,6 +32,7 @@ function vibrate(pattern: number | number[]) {
 
 export default function DhikrPage() {
   const { db, profileId, t, lang, locale } = useApp();
+  const reduce = useReducedMotion();
   const { wakingDate: today } = useMinuteClock();
   const nf = useMemo(() => new Intl.NumberFormat(locale), [locale]);
 
@@ -105,6 +114,13 @@ export default function DhikrPage() {
     resetDhikr(db, { profileId, date: today, presetId: preset.id }).catch(() => setError(true));
   };
 
+  const decrease = useCallback(() => {
+    vibrate(10);
+    setError(false);
+    setConfirmReset(false);
+    decrementDhikr(db, { profileId, date: today, presetId: preset.id }).catch(() => setError(true));
+  }, [db, profileId, today, preset.id]);
+
   const name = lang === 'bn' ? preset.bn : preset.latin;
 
   return (
@@ -184,20 +200,36 @@ export default function DhikrPage() {
         </p>
       ) : null}
 
-      <div className="flex items-center justify-between gap-4">
-        <p className="text-caption text-fg-muted">{t('dhikr.totalToday', { count: total })}</p>
-        <button
-          type="button"
-          onClick={reset}
-          disabled={count === 0}
-          className={`rounded-pill border px-4 py-2 text-caption font-semibold transition-colors disabled:opacity-50 ${
-            confirmReset
-              ? 'border-transparent bg-terracotta-strong text-white'
-              : 'border-border text-fg hover:bg-surface-subtle'
-          }`}
-        >
-          {confirmReset ? t('dhikr.resetConfirm') : t('dhikr.reset')}
-        </button>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <p className="text-caption font-medium text-fg-muted">
+          {t('dhikr.totalToday', { count: total })}
+        </p>
+        <div className="flex items-center gap-2">
+          <motion.button
+            type="button"
+            onClick={decrease}
+            disabled={count === 0}
+            {...(reduce ? {} : { whileTap: { scale: 0.94 } })}
+            className="inline-flex items-center gap-1.5 rounded-pill border border-border bg-surface px-4 py-2 text-caption font-semibold text-fg transition-colors hover:bg-surface-subtle disabled:opacity-45"
+          >
+            <Minus className="size-3.5" aria-hidden />
+            {t('dhikr.decrease')}
+          </motion.button>
+          <motion.button
+            type="button"
+            onClick={reset}
+            disabled={count === 0}
+            {...(reduce ? {} : { whileTap: { scale: 0.94 } })}
+            className={`inline-flex items-center gap-1.5 rounded-pill border px-4 py-2 text-caption font-semibold transition-colors disabled:opacity-45 ${
+              confirmReset
+                ? 'border-transparent bg-terracotta-strong text-white'
+                : 'border-border bg-surface text-fg hover:bg-surface-subtle'
+            }`}
+          >
+            <RotateCcw className="size-3.5" aria-hidden />
+            {confirmReset ? t('dhikr.resetConfirm') : t('dhikr.reset')}
+          </motion.button>
+        </div>
       </div>
     </div>
   );

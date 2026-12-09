@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   DailyRepoError,
+  decrementDhikr,
   getCustomDhikrPresets,
   getDhikrCounts,
   getSalahDayDetails,
   incrementDhikr,
   resetDhikr,
   setFasting,
+  updateSalahDayDetails,
 } from '../src/repos/daily';
 import { freshEnv } from './fixtures';
 
@@ -60,6 +62,15 @@ describe('dhikr counts', () => {
       deletedAt: null,
     });
     expect(await incrementDhikr(db, { profileId: P, date: D, presetId: 'a' })).toBe(9_999_999);
+  });
+
+  it('decrements clamped at zero', async () => {
+    const { db } = freshEnv();
+    expect(await decrementDhikr(db, { profileId: P, date: D, presetId: 'subhanallah' })).toBe(0);
+    await incrementDhikr(db, { profileId: P, date: D, presetId: 'subhanallah', by: 5 });
+    expect(
+      await decrementDhikr(db, { profileId: P, date: D, presetId: 'subhanallah', by: 2 }),
+    ).toBe(3);
   });
 
   it.each([
@@ -128,5 +139,35 @@ describe('fasting', () => {
     await expect(
       setFasting(freshEnv().db, { profileId: P, date: 'x', fasting: true }),
     ).rejects.toThrow(DailyRepoError);
+  });
+});
+
+describe('salah sunnah and nafl details', () => {
+  it('stores and updates sunnah keys, witr, jummah and tahajjud', async () => {
+    const { db } = freshEnv();
+    await updateSalahDayDetails(db, {
+      profileId: P,
+      date: D,
+      patch: { sunnahKey: 'fajr_before', sunnahValue: true },
+    });
+    await updateSalahDayDetails(db, {
+      profileId: P,
+      date: D,
+      patch: { witr: true, tahajjud: true, tahajjudRakat: 4, jummah: true },
+    });
+    const row = await getSalahDayDetails(db, P, D);
+    expect(row).toMatchObject({
+      jummah: true,
+      tahajjud: true,
+      tahajjudRakat: 4,
+      witr: true,
+      sunnah: { fajr_before: true },
+    });
+    await updateSalahDayDetails(db, {
+      profileId: P,
+      date: D,
+      patch: { sunnahKey: 'fajr_before', sunnahValue: false },
+    });
+    expect((await getSalahDayDetails(db, P, D))?.sunnah).toEqual({});
   });
 });
