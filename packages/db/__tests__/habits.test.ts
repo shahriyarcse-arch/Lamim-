@@ -1,6 +1,5 @@
-import { calculateShs, habitStats } from '@lamim/core';
+import { habitStats } from '@lamim/core';
 import { describe, expect, it } from 'vitest';
-import { getShsInput } from '../src/repos/daily';
 import {
   createHabit,
   deleteHabit,
@@ -107,16 +106,5 @@ describe('habits repository', () => {
     await expect(
       logRelapse(db, { profileId: P, habitId: h.id, date: '2026-11-02' }),
     ).rejects.toThrow(/not found/);
-  });
-
-  it('feeds the Spirit Score: a relapse today drops the habit share for that day only', async () => {
-    const { db } = freshEnv();
-    const a = await createHabit(db, { profileId: P, label: 'A', now: T0 });
-    await createHabit(db, { profileId: P, label: 'B', now: T0 });
-    await logRelapse(db, { profileId: P, habitId: a.id, date: '2026-11-05', now: T0 + 4 * DAY });
-    expect(calculateShs(await getShsInput(db, P, '2026-11-05')).breakdown.habits).toBe(5);
-    expect(calculateShs(await getShsInput(db, P, '2026-11-04')).breakdown.habits).toBe(10);
-    // Before tracking began, habits do not count at all.
-    expect(calculateShs(await getShsInput(db, P, '2026-10-31')).breakdown.habits).toBe(0);
   });
 });

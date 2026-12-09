@@ -1,12 +1,11 @@
 /**
- * Dhikr counts, fasting flag and Spirit Score inputs for one waking day.
+ * Dhikr counts and fasting flag for one waking day.
  */
-import { DHIKR_MAX_COUNT, isDateStr, type DateStr, type ShsInput } from '@lamim/core';
+import { DHIKR_MAX_COUNT, isDateStr, type DateStr } from '@lamim/core';
 import { z } from 'zod';
 import { GLOBAL_PROFILE_ID, type DhikrLog, type LamimDB, type SalahDay } from '../schema';
 import { uuidv7 } from '../uuid';
 import { enqueueSync, nextUpdatedAt } from './common';
-import { getSalahDay } from './salah';
 
 export class DailyRepoError extends Error {
   override name = 'DailyRepoError';
@@ -153,48 +152,4 @@ export async function getSalahDayDetails(
 ): Promise<SalahDay | undefined> {
   const row = await db.salahDays.where('[profileId+date]').equals([profileId, date]).first();
   return row && row.deletedAt === null ? row : undefined;
-}
-
-// ---- Spirit Score input ----------------------------------------------------------
-
-/** Assembles the pure SHS input for one day from all modules (read-only). */
-export async function getShsInput(
-  db: LamimDB,
-  profileId: string,
-  date: DateStr,
-): Promise<ShsInput> {
-  assertDay(profileId, date);
-  const [prayers, day, dhikr, habits] = await Promise.all([
-    getSalahDay(db, profileId, date),
-    getSalahDayDetails(db, profileId, date),
-    getDhikrCounts(db, profileId, date),
-    db.habits.where('profileId').equals(profileId).toArray(),
-  ]);
-  const live = habits.filter((h) => h.deletedAt === null);
-  const events = live.length
-    ? await db.habitEvents.where('[profileId+date]').equals([profileId, date]).toArray()
-    : [];
-
-  return {
-    date,
-    salah: {
-      ...prayers,
-      ...(day
-        ? {
-            sunnah: day.sunnah,
-            tahajjud: day.tahajjud,
-            tahajjud_rakat: day.tahajjudRakat,
-            witr: day.witr,
-          }
-        : {}),
-    },
-    dhikr,
-    habits: live.map((h) => ({
-      // Eligibility uses when tracking began, not the (legacy) current-streak start.
-      startDate: h.trackedSince ?? h.startDate,
-      history: events
-        .filter((e) => e.habitId === h.id && e.deletedAt === null)
-        .map((e) => ({ date: e.date, clean: e.type === 'clean' })),
-    })),
-  };
 }

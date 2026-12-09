@@ -59,8 +59,8 @@ const FEATURE_CARD: Tone[] = ['lime', 'coral', 'night', 'cream', 'lime'];
 
 const SCREEN_LABEL: Record<ScreenId, { en: string; bn: string }> = {
   home: {
-    en: 'Lamim home: next prayer countdown, Spirit Score and today’s prayers',
-    bn: 'লামিম হোম: পরের ওয়াক্তের কাউন্টডাউন, স্পিরিট স্কোর আর আজকের সালাত',
+    en: 'Lamim home: next prayer countdown, daily prayers and Hijri companion',
+    bn: 'লামিম হোম: পরের ওয়াক্তের কাউন্টডাউন, হিজরি তারিখ আর আজকের সালাত',
   },
   salah: {
     en: 'Salah screen: next prayer countdown and each prayer marked as Jama’at, alone, qaza or missed',

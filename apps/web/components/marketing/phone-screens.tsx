@@ -251,7 +251,7 @@ function Check() {
 
 export function HomeScreen({ lang }: { lang: Lang }) {
   const c = ctx(lang);
-  const score = 72;
+  const prayedCount = 4;
   return (
     <>
       <StatusBar />
@@ -262,10 +262,14 @@ export function HomeScreen({ lang }: { lang: Lang }) {
         </h3>
         <NextPrayer c={c} />
         <Card className="grid justify-items-center gap-[0.4em]">
-          <p className="justify-self-start text-[0.8em] font-semibold">{c.t('home.shs.title')}</p>
-          <Ring value={score / 100} className="size-[8.5em]">
-            <span className="text-[2.3em] leading-none font-bold tabular-nums">{c.num(score)}</span>
-            <span className="text-[0.62em] text-fg-muted">{c.t('shs.mindful')}</span>
+          <p className="justify-self-start text-[0.8em] font-semibold">
+            {c.t('home.timeline.title')}
+          </p>
+          <Ring value={prayedCount / 5} className="size-[8.5em]">
+            <span className="text-[2.3em] leading-none font-bold tabular-nums">
+              {c.num(prayedCount)}/5
+            </span>
+            <span className="text-[0.62em] text-fg-muted">{c.t('salah.prayed')}</span>
           </Ring>
         </Card>
         <Card>

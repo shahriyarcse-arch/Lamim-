@@ -1,16 +1,13 @@
-import { calculateShs } from '@lamim/core';
 import { describe, expect, it } from 'vitest';
 import {
   DailyRepoError,
   getCustomDhikrPresets,
   getDhikrCounts,
   getSalahDayDetails,
-  getShsInput,
   incrementDhikr,
   resetDhikr,
   setFasting,
 } from '../src/repos/daily';
-import { setSalahStatus } from '../src/repos/salah';
 import { freshEnv } from './fixtures';
 
 const P = 'p1';
@@ -131,72 +128,5 @@ describe('fasting', () => {
     await expect(
       setFasting(freshEnv().db, { profileId: P, date: 'x', fasting: true }),
     ).rejects.toThrow(DailyRepoError);
-  });
-});
-
-describe('getShsInput', () => {
-  it('assembles salah, nafl, dhikr and habits into a score matching the core calculator', async () => {
-    const { db } = freshEnv();
-    for (const prayer of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const) {
-      await setSalahStatus(db, { profileId: P, date: D, prayer, status: 'jamaat' });
-    }
-    await setFasting(db, { profileId: P, date: D, fasting: true });
-    await db.salahDays
-      .toCollection()
-      .modify({ tahajjud: true, tahajjudRakat: 8, sunnah: { fajr_s: true } });
-    await incrementDhikr(db, { profileId: P, date: D, presetId: 'subhanallah', by: 700 });
-    await db.habits.bulkAdd([
-      {
-        id: 'h1',
-        profileId: P,
-        label: 'A',
-        icon: null,
-        color: null,
-        startDate: '2026-01-01T00:00:00Z',
-        updatedAt: 1,
-        deletedAt: null,
-      },
-      {
-        id: 'h2',
-        profileId: P,
-        label: 'B',
-        icon: null,
-        color: null,
-        startDate: '2026-01-01T00:00:00Z',
-        updatedAt: 1,
-        deletedAt: null,
-      },
-      {
-        id: 'h3',
-        profileId: P,
-        label: 'gone',
-        icon: null,
-        color: null,
-        startDate: '2026-01-01T00:00:00Z',
-        updatedAt: 1,
-        deletedAt: 5,
-      },
-    ]);
-    await db.habitEvents.add({
-      id: 'e1',
-      profileId: P,
-      habitId: 'h1',
-      date: D,
-      type: 'relapse',
-      at: null,
-      reason: null,
-      streak: 3,
-      updatedAt: 1,
-      deletedAt: null,
-    });
-
-    const shs = calculateShs(await getShsInput(db, P, D));
-    // salah 50 + nafl (2 + 3) + dhikr 700/2100*15 = 5 + habits 1/2*10 = 5 → 65 → bonus 4 (60–69) → 69
-    expect(shs.breakdown).toEqual({ salah: 50, nafl: 5, dhikr: 5, habits: 5, consistency: 4 });
-    expect(shs.total).toBe(69);
-  });
-
-  it('empty day → zero score', async () => {
-    expect(calculateShs(await getShsInput(freshEnv().db, P, D)).total).toBe(0);
   });
 });

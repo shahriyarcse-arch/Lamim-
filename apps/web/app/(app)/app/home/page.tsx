@@ -1,30 +1,60 @@
 'use client';
 
-import { calculateShs } from '@lamim/core';
-import { getShsInput } from '@lamim/db';
+import { habitStats, scoreSalahDay } from '@lamim/core';
+import { getDhikrCounts, getSalahDay, listHabits } from '@lamim/db';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { motion, useReducedMotion } from 'motion/react';
 import { useMemo } from 'react';
 import { useApp } from '@/components/app/app-provider';
 import { AyahCard } from '@/components/home/ayah-card';
+import { CelestialHorizon } from '@/components/home/celestial-horizon';
+import { DailyPulse } from '@/components/home/daily-pulse';
 import { PrayerTimeline } from '@/components/home/prayer-timeline';
-import { SpiritOrb } from '@/components/home/spirit-orb';
 import { LocationCard } from '@/components/salah/location-card';
 import { NextPrayerCard } from '@/components/salah/next-prayer';
 import { usePrayerSchedule } from '@/components/salah/use-prayer-schedule';
 import { extractLastName } from '@/lib/onboarding';
 
 export default function HomeDashboard() {
-  const { db, profileId, profileName, t, locale } = useApp();
+  const { db, profileId, profileName, settings, t, locale } = useApp();
   const reduce = useReducedMotion();
   const schedule = usePrayerSchedule();
   const today = schedule.clock.wakingDate;
   const lastName = useMemo(() => extractLastName(profileName), [profileName]);
 
-  // One live read across modules; re-runs whenever Salah, Dhikr or habits change.
-  const shsInput = useLiveQuery(() => getShsInput(db, profileId, today), [db, profileId, today]);
+  // Live snapshot across Salah, Dhikr, and Habits (no points or SHS).
+  const snapshot = useLiveQuery(async () => {
+    const [salah, dhikr, habits] = await Promise.all([
+      getSalahDay(db, profileId, today),
+      getDhikrCounts(db, profileId, today),
+      listHabits(db, profileId),
+    ]);
+    return { salah, dhikr, habits };
+  }, [db, profileId, today]);
 
-  const shs = useMemo(() => (shsInput ? calculateShs(shsInput) : null), [shsInput]);
+  const salahScore = useMemo(() => scoreSalahDay(snapshot?.salah), [snapshot?.salah]);
+  const dhikrTotal = useMemo(
+    () =>
+      snapshot?.dhikr
+        ? Object.values(snapshot.dhikr).reduce((sum, n) => sum + (Number.isFinite(n) ? n : 0), 0)
+        : 0,
+    [snapshot?.dhikr],
+  );
+  const bestStreakDays = useMemo(() => {
+    if (!snapshot?.habits.length) return 0;
+    const nowMs = schedule.clock.now;
+    let best = 0;
+    for (const { habit, events } of snapshot.habits) {
+      try {
+        const stats = habitStats(habit.startDate, events, nowMs);
+        if (stats.current.days > best) best = stats.current.days;
+      } catch {
+        // Ignore malformed legacy timestamps
+      }
+    }
+    return best;
+  }, [snapshot?.habits, schedule.clock.now]);
+
   const timeFormat = useMemo(
     () => new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }),
     [locale],
@@ -66,22 +96,31 @@ export default function HomeDashboard() {
 
       <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
         <div className="lg:col-span-5">
-          {shs ? (
-            <SpiritOrb shs={shs} />
-          ) : (
-            <div className="min-h-80 animate-pulse rounded-2xl bg-surface-subtle" aria-busy />
-          )}
+          <CelestialHorizon
+            date={today}
+            hijriOffset={settings.hijriOffset}
+            schedule={schedule.today}
+            now={schedule.clock.now}
+            timeFormat={timeFormat}
+          />
         </div>
         <div className="grid content-start gap-6 lg:col-span-7">
           <PrayerTimeline
-            log={shsInput?.salah ?? {}}
+            log={snapshot?.salah ?? {}}
             schedule={schedule.today}
             current={schedule.current}
             timeFormat={timeFormat}
           />
-          <AyahCard date={today} />
+          <DailyPulse
+            prayed={salahScore.prayed}
+            dhikrTotal={dhikrTotal}
+            activeHabits={snapshot?.habits.length ?? 0}
+            bestStreakDays={bestStreakDays}
+          />
         </div>
       </div>
+
+      <AyahCard date={today} />
     </div>
   );
 }

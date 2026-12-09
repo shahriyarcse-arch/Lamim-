@@ -1,9 +1,7 @@
 /**
- * Salah scoring and streaks — ported from legacy `Utils.salahScore` and
- * `DB.getSalahStreak`.
+ * Salah completion & streaks — purely based on prayers logged and completed.
  *
- * Points: Jama'at 10 · Alone 7 · Qaza 3 · Missed 0 (max 50/day).
- * Perfect day: all 5 Farz logged and none missed (Qaza counts, matching legacy).
+ * Perfect day: all 5 Farz logged and none missed (Qaza counts).
  * Consistent day: at least 4 of 5 prayed.
  */
 import { addDays, type DateStr } from './date';
@@ -12,14 +10,7 @@ import { PRAYER_NAMES, type PrayerName } from './prayer';
 export const SALAH_STATUSES = ['jamaat', 'alone', 'qaza', 'missed'] as const;
 export type SalahStatus = (typeof SALAH_STATUSES)[number];
 
-export const SALAH_POINTS: Readonly<Record<SalahStatus, number>> = {
-  jamaat: 10,
-  alone: 7,
-  qaza: 3,
-  missed: 0,
-};
-
-/** Legacy completion-percentage weights (5 × Jama'at = 100%). */
+/** Completion-percentage weights (5 × Jama'at = 100%). */
 const SALAH_PCT: Readonly<Record<SalahStatus, number>> = {
   jamaat: 20,
   alone: 15,
@@ -27,7 +18,7 @@ const SALAH_PCT: Readonly<Record<SalahStatus, number>> = {
   missed: 0,
 };
 
-export const MAX_DAILY_SALAH_POINTS = PRAYER_NAMES.length * SALAH_POINTS.jamaat;
+export const TOTAL_DAILY_PRAYERS = PRAYER_NAMES.length;
 export const CONSISTENT_DAY_MIN_PRAYED = 4;
 export const DEFAULT_STREAK_LOOKBACK_DAYS = 365;
 
@@ -51,8 +42,7 @@ export interface SalahDayScore {
   readonly onTime: number;
   readonly qaza: number;
   readonly jamaat: number;
-  readonly points: number;
-  /** Legacy completion percentage, 0–100. */
+  /** Completion percentage, 0–100. */
   readonly pct: number;
   readonly isPerfect: boolean;
   /** All five prayed on time (stricter than `isPerfect`). */
@@ -67,14 +57,12 @@ export function scoreSalahDay(day: SalahDayLog | null | undefined): SalahDayScor
   let onTime = 0;
   let qaza = 0;
   let jamaat = 0;
-  let points = 0;
   let pct = 0;
 
   for (const name of PRAYER_NAMES) {
     const status = normalizeStatus(day?.[name]);
     if (!status) continue;
     logged++;
-    points += SALAH_POINTS[status];
     pct += SALAH_PCT[status];
     if (status === 'missed') {
       missed++;
@@ -94,7 +82,6 @@ export function scoreSalahDay(day: SalahDayLog | null | undefined): SalahDayScor
     onTime,
     qaza,
     jamaat,
-    points,
     pct,
     isPerfect: prayed === total,
     isPerfectOnTime: onTime === total,

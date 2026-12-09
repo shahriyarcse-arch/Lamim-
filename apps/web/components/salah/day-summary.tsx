@@ -1,31 +1,31 @@
 'use client';
 
-import { MAX_DAILY_SALAH_POINTS, type SalahDayScore, type SalahStreaks } from '@lamim/core';
+import { TOTAL_DAILY_PRAYERS, type SalahDayScore, type SalahStreaks } from '@lamim/core';
 import { CelestialStar } from '@/components/app/icons';
 import { useApp } from '@/components/app/app-provider';
 
 export function DaySummary({ score, streaks }: { score: SalahDayScore; streaks: SalahStreaks }) {
   const { t, locale } = useApp();
   const nf = new Intl.NumberFormat(locale);
-  const pct = Math.round((score.points / MAX_DAILY_SALAH_POINTS) * 100);
+  const pct = Math.round((score.prayed / TOTAL_DAILY_PRAYERS) * 100);
 
   return (
     <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
       <div className="grid gap-2 rounded-lg border border-border bg-surface p-4 shadow-card">
-        <p className="text-caption text-fg-muted">{t('salah.points')}</p>
+        <p className="text-caption text-fg-muted">{t('home.timeline.title')}</p>
         <p className="text-h2 font-bold text-fg tabular-nums">
-          {nf.format(score.points)}
+          {nf.format(score.prayed)}
           <span className="text-body font-medium text-fg-muted">
             {' '}
-            / {nf.format(MAX_DAILY_SALAH_POINTS)}
+            / {nf.format(TOTAL_DAILY_PRAYERS)}
           </span>
         </p>
         <div
           role="progressbar"
           aria-valuemin={0}
-          aria-valuemax={MAX_DAILY_SALAH_POINTS}
-          aria-valuenow={score.points}
-          aria-label={t('salah.points')}
+          aria-valuemax={TOTAL_DAILY_PRAYERS}
+          aria-valuenow={score.prayed}
+          aria-label={t('salah.prayed')}
           className="h-2 overflow-hidden rounded-pill bg-surface-subtle"
         >
           <div
@@ -34,7 +34,7 @@ export function DaySummary({ score, streaks }: { score: SalahDayScore; streaks: 
           />
         </div>
         <p className="flex flex-wrap items-center gap-2 text-caption text-fg-muted">
-          {nf.format(score.prayed)} / {nf.format(5)} {t('salah.prayed')}
+          {nf.format(score.prayed)} / {nf.format(TOTAL_DAILY_PRAYERS)} {t('salah.prayed')}
           {score.isPerfectOnTime ? (
             <span className="inline-flex items-center gap-1 font-semibold text-fg">
               <CelestialStar /> {t('salah.perfectOnTime')}

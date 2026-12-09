@@ -1,6 +1,6 @@
 'use client';
 
-import { SALAH_POINTS, SALAH_STATUSES, type PrayerName, type SalahStatus } from '@lamim/core';
+import { SALAH_STATUSES, type PrayerName, type SalahStatus } from '@lamim/core';
 import { memo } from 'react';
 import { useApp } from '@/components/app/app-provider';
 
@@ -74,7 +74,6 @@ export const PrayerRow = memo(function PrayerRow({
               className={`flex min-h-11 items-center justify-center gap-1 rounded-md border border-border px-2 py-2 text-caption font-medium text-fg-muted transition-all peer-hover:bg-surface-subtle peer-hover:text-fg peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-checked:text-white peer-checked:shadow-card peer-active:scale-[0.97] ${STATUS_FILL[s]}`}
             >
               {t(`status.${s}`)}
-              <span className="opacity-80 tabular-nums">+{SALAH_POINTS[s]}</span>
             </span>
           </label>
         ))}

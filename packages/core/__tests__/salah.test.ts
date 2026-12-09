@@ -3,10 +3,9 @@ import { addDays } from '../src/date';
 import {
   computeSalahStreaks,
   countStreak,
-  MAX_DAILY_SALAH_POINTS,
   normalizeStatus,
-  SALAH_POINTS,
   scoreSalahDay,
+  TOTAL_DAILY_PRAYERS,
   type SalahDayLog,
 } from '../src/salah';
 
@@ -18,10 +17,9 @@ const all = (status: string): SalahDayLog => ({
   isha: status,
 });
 
-describe('point weights', () => {
-  it("Jama'at 10 · Alone 7 · Qaza 3 · Missed 0", () => {
-    expect(SALAH_POINTS).toEqual({ jamaat: 10, alone: 7, qaza: 3, missed: 0 });
-    expect(MAX_DAILY_SALAH_POINTS).toBe(50);
+describe('prayer count', () => {
+  it('expects 5 daily obligatory prayers', () => {
+    expect(TOTAL_DAILY_PRAYERS).toBe(5);
   });
 });
 
@@ -50,7 +48,6 @@ describe('scoreSalahDay', () => {
       expect(scoreSalahDay(day)).toMatchObject({
         logged: 0,
         prayed: 0,
-        points: 0,
         pct: 0,
         isPerfect: false,
         isConsistent: false,
@@ -58,7 +55,7 @@ describe('scoreSalahDay', () => {
     }
   });
 
-  it("all Jama'at: 50 points, 100%, perfect and perfect on time", () => {
+  it("all Jama'at: 5 prayed, 100%, perfect and perfect on time", () => {
     expect(scoreSalahDay(all('jamaat'))).toEqual({
       logged: 5,
       prayed: 5,
@@ -66,7 +63,6 @@ describe('scoreSalahDay', () => {
       onTime: 5,
       qaza: 0,
       jamaat: 5,
-      points: 50,
       pct: 100,
       isPerfect: true,
       isPerfectOnTime: true,
@@ -74,9 +70,9 @@ describe('scoreSalahDay', () => {
     });
   });
 
-  it('all Alone: 35 points, 75%', () => {
+  it('all Alone: 5 prayed, 75%', () => {
     expect(scoreSalahDay(all('alone'))).toMatchObject({
-      points: 35,
+      prayed: 5,
       pct: 75,
       isPerfectOnTime: true,
     });
@@ -84,7 +80,6 @@ describe('scoreSalahDay', () => {
 
   it('all Qaza: perfect (legacy rule) but not perfect on time', () => {
     expect(scoreSalahDay(all('qaza'))).toMatchObject({
-      points: 15,
       pct: 50,
       qaza: 5,
       onTime: 0,
@@ -93,18 +88,18 @@ describe('scoreSalahDay', () => {
     });
   });
 
-  it('all Missed: logged but zero and not consistent', () => {
+  it('all Missed: logged but zero prayed and not consistent', () => {
     expect(scoreSalahDay(all('missed'))).toMatchObject({
       logged: 5,
       prayed: 0,
       missed: 5,
-      points: 0,
+      pct: 0,
       isPerfect: false,
       isConsistent: false,
     });
   });
 
-  it('mixed day sums weights exactly', () => {
+  it('mixed day counts prayed, missed and jamaat', () => {
     const s = scoreSalahDay({
       fajr: 'jamaat',
       dhuhr: 'alone',
@@ -113,7 +108,6 @@ describe('scoreSalahDay', () => {
       isha: 'jamaah',
     });
     expect(s).toMatchObject({
-      points: 10 + 7 + 3 + 0 + 10,
       prayed: 4,
       missed: 1,
       jamaat: 2,
@@ -131,7 +125,7 @@ describe('scoreSalahDay', () => {
 
   it('ignores unknown statuses and non-Farz keys', () => {
     const day = { fajr: 'bogus', dhuhr: 'jamaat', tahajjud: 'jamaat' } as SalahDayLog;
-    expect(scoreSalahDay(day)).toMatchObject({ logged: 1, points: 10 });
+    expect(scoreSalahDay(day)).toMatchObject({ logged: 1, prayed: 1, jamaat: 1 });
   });
 });
 

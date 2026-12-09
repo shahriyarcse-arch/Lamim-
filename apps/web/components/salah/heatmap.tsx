@@ -7,12 +7,12 @@ import { useApp } from '@/components/app/app-provider';
 
 const DAYS = 21;
 
-/** Intensity by daily points (0–50). Text colors verified ≥4.5:1 on each fill in both themes. */
-function cellClass(points: number, logged: number): string {
+/** Intensity by daily prayed count (0–5). Text colors verified ≥4.5:1 on each fill in both themes. */
+function cellClass(prayed: number, logged: number): string {
   if (logged === 0) return 'bg-surface-subtle text-fg-muted';
-  if (points === 0) return 'bg-terracotta/20 text-fg';
-  if (points < 20) return 'bg-cerulean/25 text-fg';
-  if (points < 40) return 'bg-cerulean/55 text-fg';
+  if (prayed === 0) return 'bg-terracotta/20 text-fg';
+  if (prayed <= 2) return 'bg-cerulean/25 text-fg';
+  if (prayed <= 4) return 'bg-cerulean/55 text-fg';
   return 'bg-cerulean-strong text-white';
 }
 
@@ -71,7 +71,6 @@ export const SalahHeatmap = memo(function SalahHeatmap({ today, selected, days, 
               ? t('salah.heatmap.empty', { date: fmt.long.format(utcNoon(date)) })
               : t('salah.heatmap.cell', {
                   date: fmt.long.format(utcNoon(date)),
-                  points: score.points,
                   prayed: score.prayed,
                 });
           const isSelected = date === selected;
@@ -83,7 +82,7 @@ export const SalahHeatmap = memo(function SalahHeatmap({ today, selected, days, 
               aria-label={label}
               aria-pressed={isSelected}
               className={`relative grid aspect-square place-items-center rounded-md text-caption font-semibold tabular-nums transition-transform hover:scale-105 active:scale-95 ${cellClass(
-                score.points,
+                score.prayed,
                 score.logged,
               )} ${isSelected ? 'outline-2 outline-offset-2 outline-focus' : ''} ${date === today ? 'ring-1 ring-fg-subtle ring-inset' : ''}`}
             >

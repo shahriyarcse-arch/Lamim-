@@ -89,11 +89,11 @@ export const MARKETING_COPY: Record<MarketingLang, MarketingCopy> = {
       {
         id: 'spirit',
         eyebrow: 'Home',
-        title: 'A score for the day, and where it came from.',
-        body: 'Each day gets a Spirit Score from 0 to 100, based on your Salah, your dhikr and your habits. It is a simple way to notice which part of the day slipped, so tomorrow you know where to put a little more effort.',
+        title: 'Your day at a glance, calm and focused.',
+        body: 'See the next prayer countdown, solar horizon arc, Hijri date, your 5 daily prayers, today’s dhikr count, and a daily Qur’an ayah — without noisy scores or gamification.',
         points: [
-          'Prayer points: Jama’at 10, alone 7, qaza 3, missed 0',
-          'Mark the days you fasted',
+          'Live solar horizon arc & Hijri calendar date',
+          'Real-time Salah, Dhikr & Habit snapshot',
           'An ayah of the Qur’an for each day',
         ],
       },
@@ -272,11 +272,11 @@ export const MARKETING_COPY: Record<MarketingLang, MarketingCopy> = {
       {
         id: 'spirit',
         eyebrow: 'হোম',
-        title: 'দিনের একটা স্কোর, আর কোথা থেকে এল তাও।',
-        body: 'প্রতিদিন ০ থেকে ১০০-এর মধ্যে একটা স্পিরিট স্কোর পাবেন, যেটা হিসাব হয় আপনার সালাত, যিকির আর অভ্যাস থেকে। দিনের কোন দিকটায় ঘাটতি থাকল সেটা সহজে চোখে পড়ে, পরদিন কোথায় একটু বেশি চেষ্টা করবেন তা বোঝা যায়।',
+        title: 'পুরো দিনের শান্ত ও গোছানো চিত্র এক নজরে।',
+        body: 'পরবর্তী সালাতের কাউন্টডাউন, হিজরি তারিখ, পাঁচ ওয়াক্ত সালাতের অবস্থান, আজকের যিকির ও প্রতিদিনের একটি আয়াত—কোনো অপ্রয়োজনীয় পয়েন্ট বা গেমিফিকেশন ছাড়াই।',
         points: [
-          'ওয়াক্তপ্রতি পয়েন্ট: জামাত ১০, একা ৭, কাযা ৩, ছুটে গেলে ০',
-          'কোন দিন রোজা রেখেছেন, চিহ্ন দিয়ে রাখুন',
+          'লাইভ সূর্য-দিগন্ত আর্কের সাথে হিজরি তারিখ',
+          'সালাত, যিকির ও অভ্যাসের রিয়েল-টাইম সারাংশ',
           'প্রতিদিন কুরআনের একটি আয়াত',
         ],
       },
